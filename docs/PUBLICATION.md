@@ -4,7 +4,7 @@ Rien n'est encore publié. Aucune clé ni aucun mot de passe ne va dans le dép�
 
 ## Chez le propriétaire, dans l'ordre
 1. **Branche** : autoriser le passage de `claude/loving-thompson-i6ibjr` sur `main` (le bouton « Run workflow » n'apparaît que pour un workflow présent sur `main`).
-2. **Sous-domaine** `sila.jawladev.com`, avec son certificat HTTPS ; noter son dossier sur le serveur. PHP 8.1 ou plus, extensions `pdo_mysql`, `mbstring`, `openssl`, `iconv`, `zip`, `simplexml`.
+2. **Sous-domaine** `sila.jawladev.com`, avec son certificat HTTPS ; noter son dossier sur le serveur. PHP 8.2 ou plus (essayé en 8.3), extensions `pdo_mysql`, `mbstring`, `openssl`, `iconv`, `zip`, `simplexml`.
 3. **Base MySQL** vide, son utilisateur et son mot de passe.
 4. **Boîte** `sila@jawladev.com` (expéditeur des invitations, adresse du kit).
 5. **GitHub → Settings → Secrets and variables → Actions**
