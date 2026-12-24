@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.2",
+      "date": "2026-12-24",
+      "fr": [
+        "Stock du dépôt : réceptions, préparation, bons de livraison, retours, casse et inventaire."
+      ],
+      "en": [
+        "Warehouse stock: goods received, picking, delivery notes, returns, damage and stock count."
+      ],
+      "ar": [
+        "مخزون المستودع: الاستلام، التحضير، وصولات التسليم، المرتجعات، التلف والجرد."
+      ]
+    },
+    {
       "version": "2026.12.24.1",
       "date": "2026-12-24",
       "fr": [

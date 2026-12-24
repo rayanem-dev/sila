@@ -45,7 +45,7 @@ const captures = process.env.CAPTURES || '';
     // Gérant : utilisateurs, réglages, catalogue, tarif, détaillants
     const g = await personne();
     await connexion(g, 'demo-a', 'gerant-a', MDP);
-    for (const [ident, nom, role] of [['com1', 'Commercial exemple 1', 'commercial'], ['com2', 'Commercial exemple 2', 'commercial'], ['dep', 'Dépôt exemple', 'depot'], ['cpt', 'Comptable exemple', 'comptable']]) {
+    for (const [ident, nom, role] of [['com1', 'Commercial exemple 1', 'commercial'], ['com2', 'Commercial exemple 2', 'commercial'], ['dep', 'Dépôt exemple', 'depot'], ['cpt', 'Comptable exemple', 'comptable'], ['prp', 'Préparateur exemple', 'preparateur']]) {
       await aller(g, 'p=utilisateurs');
       await g.fill('[name=nom]', nom); await g.fill('[name=identifiant]', ident); await g.selectOption('[name=role]', role); await g.fill('[name=mdp]', MDP);
       await envoyer(g, 'main form.grille button');
@@ -101,6 +101,41 @@ const captures = process.env.CAPTURES || '';
     assert.ok((await texte(g)).includes('30,30'), 'prix figé');
     await envoyer(g, 'button[value=validee]');
     await aller(c, 'p=commande&id=1'); assert.strictEqual(await c.locator('button[name=vers]').count(), 0);
+    // Stock : réception, réservation, préparation, expédition, livraison partielle, casse, inventaire
+    const depot = await personne(); await connexion(depot, 'demo-a', 'dep', MDP);
+    const prp = await personne(); await connexion(prp, 'demo-a', 'prp', MDP);
+    const etat = async () => { await aller(depot, 'p=stock'); return depot.locator('main .bloc').first().locator('.ligne', { hasText: 'Article exemple 1' }).innerText(); };
+    assert.match(await etat(), /En stock 0 · Réservé 3 · Disponible -3/);
+    await aller(depot, 'p=receptions'); await depot.fill('[name="q[1]"]', '2'); await envoyer(depot, 'main form.bloc button');
+    await aller(prp, 'p=preparation&id=1');
+    assert.ok(!(await texte(prp)).includes('DA'), 'le préparateur ne voit pas les prix');
+    await prp.fill('input[name^="q["]', '4'); await envoyer(prp, 'button[value=preparer]');
+    assert.strictEqual(await prp.locator('.flash.err').count(), 1, 'pas plus que commandé');
+    await prp.fill('input[name^="q["]', '3'); await envoyer(prp, 'button[value=preparer]');
+    await envoyer(prp, 'button[value=expedier]');
+    assert.strictEqual(await prp.locator('.flash.err').count(), 1, 'stock insuffisant : pas d’expédition');
+    await aller(depot, 'p=receptions'); await depot.fill('[name="q[1]"]', '8'); await envoyer(depot, 'main form.bloc button');
+    await aller(prp, 'p=preparation&id=1'); await envoyer(prp, 'button[value=expedier]');
+    assert.match(await etat(), /En stock 7 · Réservé 0 · Disponible 7/);
+    assert.ok(!(await aller(prp, 'p=bon&id=1'), await texte(prp)).includes('DA'));
+    assert.strictEqual(await prp.locator('input[name^="q["]').count(), 0, 'le préparateur ne confirme pas la livraison');
+    assert.strictEqual((await aller(prp, 'p=commandes')).status(), 403);
+    await aller(depot, 'p=bon&id=1'); await depot.fill('input[name^="q["]', '2'); await depot.fill('[name=receptionnaire]', 'Personne exemple'); await envoyer(depot, 'main form button');
+    assert.match(await etat(), /En stock 8 ·/, 'le non-livré revient en stock');
+    await aller(c, 'p=commande&id=1'); assert.ok((await texte(c)).includes('Livrée partiellement'));
+    await aller(d, 'p=bon&id=1'); assert.ok((await texte(d)).includes('BL-0001'), 'le détaillant voit son bon');
+    await aller(depot, 'p=stock'); await depot.fill('[name=quantite]', '999'); await depot.selectOption('[name=article]', '1'); await depot.fill('[name=motif]', 'test'); await envoyer(depot, 'main form.grille button');
+    assert.strictEqual(await depot.locator('.flash.err').count(), 1, 'casse supérieure au stock refusée');
+    await depot.selectOption('[name=article]', '1'); await depot.fill('[name=quantite]', '1'); await depot.fill('[name=motif]', 'carton abîmé'); await envoyer(depot, 'main form.grille button');
+    await aller(depot, 'p=inventaire'); await depot.fill('[name="q[1]"]', '5,5'); await envoyer(depot, 'main form.bloc button');
+    assert.match(await etat(), /En stock 5\.5 ·/);
+    await aller(g, 'p=commande&id=2'); await envoyer(g, 'button[value=validee]');   // reste à préparer
+    await aller(c, 'p=nouvelle&d=1'); await c.fill('[name="q[1]"]', '1'); await envoyer(c, 'main form button');
+    await aller(g, 'p=commande&id=3'); await envoyer(g, 'button[value=validee]');
+    await aller(prp, 'p=preparation&id=3'); await prp.fill('input[name^="q["]', '1'); await envoyer(prp, 'button[value=preparer]');
+    await envoyer(prp, 'button[value=expedier]');
+    assert.strictEqual((await aller(d, 'p=stock')).status(), 403);
+
     // Jeton CSRF absent : refusé
     assert.strictEqual((await g.request.post(BASE + 'index.php?p=reglages', { form: { remise_max: '100' } })).status(), 419);
 
@@ -118,15 +153,15 @@ const captures = process.env.CAPTURES || '';
     assert.ok(x.url().includes('p=login'), 'blocage après trop d’essais');
 
     // Tous les écrans de tous les profils : 3 langues, 2 thèmes, 390 px et ordinateur
-    const depot = await personne(); await connexion(depot, 'demo-a', 'dep', MDP);
     const cpt = await personne(); await connexion(cpt, 'demo-a', 'cpt', MDP);
     const anonyme = await personne();
     const ecrans = [
       [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48)], 'anonyme'],
       [ed, ['p=societes'], 'editeur'],
-      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
+      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
-      [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1'], 'depot'],
+      [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire'], 'depot'],
+      [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],
       [cpt, ['p=accueil', 'p=commandes', 'p=detaillants'], 'comptable'],
       [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle'], 'detaillant'],
     ];

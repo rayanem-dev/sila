@@ -1,16 +1,20 @@
 <?php
-require_once __DIR__ . '/../src/commandes.php';
+require_once __DIR__ . '/../src/livraison.php';
 $c = commande_visible($moi, (int)get('id'));
 if (!$c) redirect(url('commandes'));
 $ici = url('commande', ['id' => $c['id']]);
 // Qui peut quoi : le gérant valide, refuse ou annule ; le commercial et le détaillant annulent une commande encore à valider.
 $permis = [];
 if ($c['statut'] === 'envoyee') $permis = $moi['role'] === 'gerant' ? ['validee', 'refusee', 'annulee'] : (in_array($moi['role'], ['commercial', 'detaillant'], true) ? ['annulee'] : []);
-elseif ($c['statut'] === 'validee' && $moi['role'] === 'gerant') $permis = ['annulee'];
+elseif (in_array($c['statut'], ['validee', 'en_preparation', 'prete'], true) && $moi['role'] === 'gerant') $permis = ['annulee'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $vers = post('vers');
-    $n = in_array($vers, $permis, true)
-        ? q('UPDATE ' . tb('commandes') . ' SET statut=?, motif=?, revision=revision+1 WHERE id=? AND statut=?', [$vers, mb_substr(post('motif'), 0, 200), $c['id'], $c['statut']])->rowCount() : 0;
+    // Même verrou que la préparation et l'expédition : une commande annulée ne peut pas être réactivée au même instant.
+    $n = in_array($vers, $permis, true) && en_exclusivite(function () use ($c, $vers) {
+        $ok = q('UPDATE ' . tb('commandes') . ' SET statut=?, motif=?, revision=revision+1 WHERE id=? AND statut=?', [$vers, mb_substr(post('motif'), 0, 200), $c['id'], $c['statut']])->rowCount();
+        if ($ok && $vers === 'annulee') q('UPDATE ' . tb('bons_livraison') . " SET statut='annule' WHERE commande_id=?", [$c['id']]);
+        return $ok > 0;
+    });
     flash($n ? 'enregistre' : 'deja_traitee', $n ? 'ok' : 'err');
     redirect($ici);
 }
@@ -29,6 +33,8 @@ $total = val('SELECT ' . sql_total() . ' FROM ' . tb('commande_lignes') . ' l WH
   <?php endforeach ?>
   <div class="ligne"><strong><?= e(t('total')) ?></strong><strong><?= e(montant($total)) ?></strong></div>
 </div>
+<?php if (bl_de((int)$c['id'])): ?><p><a class="btn sec" href="<?= e(url('bon', ['id' => $c['id']])) ?>"><?= e(t('bon_livraison')) ?></a></p><?php endif ?>
+<?php if (in_array($c['statut'], ['validee', 'en_preparation', 'prete'], true) && in_array('preparation', PAGES[$moi['role']], true)): ?><p><a class="btn" href="<?= e(url('preparation', ['id' => $c['id']])) ?>"><?= e(t('preparer')) ?></a></p><?php endif ?>
 <?php if ($permis): ?>
 <form method="post" class="bloc"><?= csrf_field() ?>
   <?php if ($moi['role'] === 'gerant'): ?><label><?= e(t('motif')) ?><input name="motif" maxlength="200"></label><?php endif ?>

@@ -1,16 +1,17 @@
 <?php
 declare(strict_types=1);
 
-const ROLES = ['gerant', 'depot', 'commercial', 'comptable'];
+const ROLES = ['gerant', 'depot', 'preparateur', 'commercial', 'comptable'];
 
 /** Pages permises par rôle (le menu suit la même liste). */
 const PAGES = [
     'editeur'    => ['societes'],
-    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages'],
-    'depot'      => ['accueil', 'commandes', 'commande'],
-    'commercial' => ['accueil', 'commandes', 'commande', 'nouvelle', 'detaillants'],
-    'comptable'  => ['accueil', 'commandes', 'commande', 'detaillants'],
-    'detaillant' => ['accueil', 'commandes', 'commande', 'nouvelle'],
+    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages'],
+    'depot'      => ['accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire'],
+    'preparateur' => ['accueil', 'preparations', 'preparation', 'bon'],
+    'commercial' => ['accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'detaillants'],
+    'comptable'  => ['accueil', 'commandes', 'commande', 'bon', 'detaillants'],
+    'detaillant' => ['accueil', 'commandes', 'commande', 'nouvelle', 'bon'],
 ];
 
 /** Personne connectée, relue en base à chaque requête (compte ou société désactivés = déconnexion). */

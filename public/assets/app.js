@@ -21,6 +21,9 @@
   Naim.monter({ app: 'sila', nomApp: 'Sila' });
   ThemeDynamique.monter({ langue: lang, mode: d.travail ? 'travail' : 'accueil', entete: '#barre' });
 
+  var imp = document.getElementById('imprimer');
+  if (imp) imp.addEventListener('click', function () { window.print(); });
+
   var qr = document.getElementById('qr');
   if (qr) {
     var url = new URL(qr.dataset.lien, location.href).href;

@@ -3,7 +3,7 @@ require_once __DIR__ . '/../src/commandes.php';
 $w = ['1=1']; $p = [];
 if ($moi['role'] === 'detaillant') { $w[] = 'c.detaillant_id=?'; $p[] = $moi['id']; }
 if ($moi['role'] === 'commercial') { $w[] = 'd.commercial_id=?'; $p[] = $moi['id']; }
-if (in_array(get('st'), ['envoyee', 'validee', 'refusee', 'annulee'], true)) { $w[] = 'c.statut=?'; $p[] = get('st'); }
+if (in_array(get('st'), ['envoyee', 'validee', 'en_preparation', 'prete', 'expediee', 'livree', 'livree_partielle', 'refusee', 'annulee'], true)) { $w[] = 'c.statut=?'; $p[] = get('st'); }
 $liste = rows('SELECT c.id, c.statut, c.creee_le, d.nom, ' . sql_total() . ' AS total FROM ' . tb('commandes') . ' c JOIN ' . tb('detaillants') . ' d ON d.id=c.detaillant_id JOIN ' . tb('commande_lignes') . ' l ON l.commande_id=c.id WHERE ' . implode(' AND ', $w) . ' GROUP BY c.id, c.statut, c.creee_le, d.nom ORDER BY c.id DESC LIMIT 200', $p);
 ?>
 <h1><?= e(t('commandes')) ?></h1>

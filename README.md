@@ -2,17 +2,19 @@
 
 Application de l'écosystème JawlaDev. Voir `CLAUDE.md` et `docs/`.
 
-## Lot 1 (version 2026.12.24.1)
+## Lots 1 et 2 (version 2026.12.24.2)
 
-Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Trois langues.
+Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Stock par mouvements : réceptions, préparation, bons de livraison imprimables sans prix, retours, casse, inventaire. Trois langues.
 
-Pas encore faits : stock et bons de livraison (lot 2), crédit (lot 3), terrain (lot 4), Madar (lot 5), Android, démo, route `/jawla-admin/v1/…`, sauvegardes, déploiement et kit commercial (lot 6).
+Pas encore faits : crédit (lot 3), terrain (lot 4), Madar (lot 5), Android, démo, route `/jawla-admin/v1/…`, sauvegardes, déploiement et kit commercial (lot 6).
 
 ## Installer
 
 1. Base MySQL / MariaDB vide ; copier `config.sample.php` en `config.php` (hors dépôt) avec une clé d'installation d'au moins 16 caractères.
 2. Racine web = `public/` ; `src/`, `views/` et `config.php` restent hors du web.
 3. Ouvrir `install.php` une fois (compte éditeur), puis créer les sociétés.
+
+Après une mise à jour d’une installation existante : `php dev/migrer.php`.
 
 ## Organisation
 

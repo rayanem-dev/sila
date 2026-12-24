@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.1",
+  "version": "2026.12.24.2",
   "passages": [
     {
       "id": "connexion-1",
@@ -120,6 +120,54 @@
       "langue": "ar",
       "titre": "الطلبيات",
       "texte": "يرسل المندوب أو التاجر الطلبية ثم يؤكدها المسير أو يرفضها. يبقى السعر هو سعر يوم الطلب.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "stock-1",
+      "langue": "fr",
+      "titre": "Stock",
+      "texte": "Le stock augmente à la réception et diminue à l’expédition. Le disponible retire les commandes validées pas encore parties.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "stock-1",
+      "langue": "en",
+      "titre": "Stock",
+      "texte": "Stock goes up on receipt and down on shipment. Available stock excludes confirmed orders not yet shipped.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "stock-1",
+      "langue": "ar",
+      "titre": "المخزون",
+      "texte": "يزيد المخزون عند الاستلام وينقص عند الإرسال. المتاح يطرح الطلبيات المؤكدة التي لم تُرسل بعد.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "livraison-1",
+      "langue": "fr",
+      "titre": "Préparation et livraison",
+      "texte": "Préparez la commande, expédiez-la, puis confirmez la livraison. Ce qui n’est pas livré revient en stock.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "livraison-1",
+      "langue": "en",
+      "titre": "Picking and delivery",
+      "texte": "Pick the order, ship it, then confirm delivery. Anything not delivered returns to stock.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "livraison-1",
+      "langue": "ar",
+      "titre": "التحضير والتسليم",
+      "texte": "حضّر الطلبية ثم أرسلها ثم أكد التسليم. ما لم يُسلَّم يعود إلى المخزون.",
       "url": "/index.php",
       "audience": "utilisateur"
     }
