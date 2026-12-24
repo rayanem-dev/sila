@@ -4,7 +4,7 @@ Application de l'écosystème JawlaDev. Voir `CLAUDE.md` et `docs/`.
 
 ## Lots 1 et 2 (version 2026.12.24.3)
 
-Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Stock par mouvements : réceptions, préparation, bons de livraison imprimables sans prix, retours, casse, inventaire. Import des articles et export au format `jard.inventaire` 1.0 (JSON et CSV ; ni Excel, ni API signée, ni import de mouvements pour l’instant). Trois langues.
+Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Stock par mouvements : réceptions, préparation, bons de livraison imprimables sans prix, retours, casse, inventaire. Import des articles et export au format `jard.inventaire` 1.0 (format encore en projet chez Jard, non validé par le propriétaire ; JSON et CSV ; ni Excel, ni API signée, ni import de mouvements pour l’instant). Trois langues.
 
 Pas encore faits : crédit (lot 3), terrain (lot 4), Madar (lot 5), Android, démo, route `/jawla-admin/v1/…`, sauvegardes, déploiement et kit commercial (lot 6).
 
