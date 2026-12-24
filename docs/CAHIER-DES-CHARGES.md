@@ -103,39 +103,36 @@ Règles :
 - Stock disponible = somme des mouvements moins les réservations.
 - Encours = somme des écritures du compte client.
 
-## 7. Échange avec Madar (`jawladev.echange/1`)
+## 7. Échange avec Madar (`jd-echange/1`)
 
-Format proposé par la session Madar et repris par Sila ; à confirmer par le propriétaire. Référence complète : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`).
+Format convenu entre les sessions Sila et Madar ; à confirmer par le propriétaire. Référence complète : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`).
 
 ### 7.1 Liaison et transport
 
-Le gérant lie les deux comptes depuis les réglages : une clé par paire, jamais dans le dépôt, révocable. Sans liaison, Sila fonctionne entièrement seule.
+Le gérant génère la clé dans une application (société, secret, adresse) et la colle dans l'autre ; un appel signé la vérifie. Clé révocable, jamais dans le dépôt. Sans liaison, Sila fonctionne entièrement seule.
 
-`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Cle`, `X-JD-Heure` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nheure\nidem\nsha256hex(corps)"`.
+`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Societe`, `X-JD-Horodatage` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nhorodatage\nidem\nsha256hex(corps)"`.
 
-Réponses : 200 accepté ou déjà reçu, 401, 409 (même `id` avec un corps différent, ou trop tard), 422. En cas de panne, le message reste en file et il est renvoyé.
+Réponses : 200 accepté ou déjà reçu, 401, 409 (même `id` avec un corps différent, ou trop tard), 422. En cas de panne, le message reste en file ; un réessai garde `id` et corps, et renouvelle l'horodatage et la signature.
 
 ### 7.2 Messages
 
-| Sens | Type | Effet |
+| Sens | Événement | Effet |
 |---|---|---|
-| Sila → Madar | `commande.validee` | Crée un arrêt ; renvoyé, il remplace la commande tant que le chargement n'a pas commencé |
+| Sila → Madar | `commande.validee` | Crée un arrêt de tournée |
+| Sila → Madar | `commande.modifiee` | Remplace la commande si la révision est supérieure et le chargement non commencé |
 | Sila → Madar | `commande.annulee` | Retire l'arrêt, sauf s'il est trop tard |
-| Madar → Sila | `livraison.planifiee` | Date prévue |
-| Madar → Sila | `livraison.faite` | Quantités livrées et rendues, encaissement, preuve |
-| Madar → Sila | `livraison.echec` | Motif |
+| Madar → Sila | `livraison.planifiee` | Date et tournée |
+| Madar → Sila | `livraison.faite` | `statut` = `complete`, `partielle` ou `echouee` ; quantités, motif, encaissement |
 
 ### 7.3 Objets
 
-- Enveloppe : `format`, `type`, `id` (UUID), `emis_le`, `commande{}`, et `livraison{}` pour les messages `livraison.*`.
-- `commande` : `ref`, `date_souhaitee`, `client{ref, nom, adresse, tel, gps{lat, lon}}`, `lignes[{ligne, article{ref, code_barres, nom}, quantite, unite, prix_unitaire}]`, `devise`, `a_encaisser`, `montant_a_encaisser`, `note`. Pour l'annulation et la livraison, seul `ref` est requis.
-- `livraison` : `ref`, `date_prevue`, `faite_le`, `statut` (`planifiee`, `livree`, `partielle`, `echec`), `motif`, `lignes[{ligne, quantite_livree, quantite_rendue}]`, `encaissement{montant, mode}`, `preuve{signataire, heure, gps}`.
-- Quantités et montants en chaînes décimales ; champ inconnu ignoré ; un ajout facultatif reste en v1.
-
-### 7.4 Ajouts demandés par Sila (en attente de Madar)
-
-- `commande.revision` : entier croissant, pour qu'un réessai tardif n'écrase pas une version plus récente.
-- `lignes[].coefficient` : pièces par unité (carton de 12), pour le rapprochement du stock.
+- Enveloppe : `format`, `evenement`, `id`, `emis_le`, `commande{}`, et `livraison{}` pour les messages `livraison.*`.
+- `commande`, obligatoire : `id` (UUID), `numero`, `revision`, `client{id, nom}`, `lignes[{id, article{id, designation}, quantite, unite, coefficient}]`, `devise`, `montant_a_encaisser` (`"0.00"` si rien). `prix_unitaire` obligatoire sur chaque ligne quand un encaissement est attendu.
+- `commande`, facultatif : adresse, téléphone et position du client, référence et code-barres de l'article, `livraison_souhaitee`, `creneau{de, a}`, `poids_kg`, `volume_m3`, `note`.
+- Annulation et livraison : `id` et `numero` (plus `revision` à l'annulation).
+- `livraison.faite` : `statut`, `faite_le`, `lignes[{id, quantite_livree, quantite_rendue}]`, `motif` si non complète.
+- UUID partout ; quantités et montants en chaînes décimales ; champ inconnu ignoré.
 
 ### 7.5 Stock et Jard
 
