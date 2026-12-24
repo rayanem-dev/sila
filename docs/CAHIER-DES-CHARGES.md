@@ -105,7 +105,7 @@ Règles :
 
 ## 7. Échange avec Madar (`jawladev.echange/1`)
 
-Format à figer par JawlaDev et à confirmer par le propriétaire. Recopié de `rayanem-dev/madar`, `docs/ECHANGE-SILA.md`, commit `a248343` : toute évolution se fait d'abord là-bas. Sans liaison, Sila fonctionne entièrement seule.
+Format arbitré par JawlaDev, provisoire jusqu'à confirmation du propriétaire ; nom et version ne changent pas sans son accord. Recopié de `rayanem-dev/madar`, `docs/ECHANGE-SILA.md`, commit `a248343` : toute évolution se fait d'abord là-bas. Sans liaison, Sila fonctionne entièrement seule.
 
 ### Transport et signature
 
