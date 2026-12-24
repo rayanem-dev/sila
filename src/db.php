@@ -19,13 +19,13 @@ function val(string $sql, array $p = []) { $v = q($sql, $p)->fetchColumn(); retu
 
 /** Nom de table de la société courante. Le préfixe vient d'un entier : jamais d'une saisie. */
 function tb(string $nom, ?int $societe = null): string {
-    $id = $societe ?? (int)($_SESSION['societe'] ?? 0);
+    $id = $societe ?? (int)($_SESSION['societe'] ?? $GLOBALS['societe_id'] ?? 0);   // API : société de la clé
     if ($id < 1) throw new RuntimeException('Aucune société en session');
     return "s{$id}_{$nom}";
 }
 
 /** Toutes les tables d'une société (sauvegardes et remise à zéro de la démonstration). */
-const TABLES_SOCIETE = ['utilisateurs', 'tarifs', 'articles', 'tarif_lignes', 'detaillants', 'commandes', 'commande_lignes', 'depots', 'mouvements_stock', 'receptions', 'bons_livraison', 'bl_lignes', 'credit', 'reglements', 'ecritures_client', 'relances', 'deblocages'];
+const TABLES_SOCIETE = ['utilisateurs', 'tarifs', 'articles', 'tarif_lignes', 'detaillants', 'commandes', 'commande_lignes', 'depots', 'mouvements_stock', 'receptions', 'bons_livraison', 'bl_lignes', 'credit', 'reglements', 'ecritures_client', 'relances', 'deblocages', 'mouvements_externes'];
 
 function mettre_a_niveau(): void {
     creer_tables_editeur();
@@ -40,6 +40,9 @@ function creer_tables_editeur(): void {
     $presentes = array_column(rows('SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', ['societes']), 'c');
     foreach (['contact_email' => 'VARCHAR(160) NULL', 'licence_type' => "VARCHAR(10) NOT NULL DEFAULT 'autre'", 'licence_debut' => 'DATE NULL', 'licence_fin' => 'DATE NULL', 'limite_utilisateurs' => 'INT NULL', 'derniere_connexion' => 'DATETIME NULL'] as $c => $type)
         if (!in_array($c, $presentes, true)) db()->exec("ALTER TABLE societes ADD COLUMN $c $type");
+    db()->exec("CREATE TABLE IF NOT EXISTS cles_api (cle_id CHAR(16) PRIMARY KEY, societe_id INT NOT NULL, nom VARCHAR(60) NOT NULL, secret CHAR(64) NOT NULL, active TINYINT NOT NULL DEFAULT 1, creee_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o");
+    db()->exec("CREATE TABLE IF NOT EXISTS api_nonces (cle_id CHAR(16) NOT NULL, nonce VARCHAR(64) NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (cle_id, nonce)) $o");
+    db()->exec("CREATE TABLE IF NOT EXISTS api_idem (cle_id CHAR(16) NOT NULL, idem VARCHAR(64) NOT NULL, reponse MEDIUMTEXT NOT NULL, PRIMARY KEY (cle_id, idem)) $o");
     db()->exec("CREATE TABLE IF NOT EXISTS invitations (jeton_hash CHAR(64) PRIMARY KEY, societe_id INT NOT NULL, utilisateur_id INT NOT NULL, expire_le DATETIME NOT NULL) $o");
     db()->exec("CREATE TABLE IF NOT EXISTS reglages_editeur (cle VARCHAR(40) PRIMARY KEY, valeur VARCHAR(200) NOT NULL) $o");
     db()->exec("CREATE TABLE IF NOT EXISTS essais_connexion (cle CHAR(64) NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (cle, le)) $o");
@@ -65,6 +68,7 @@ function creer_tables_societe(int $id): void {
         "CREATE TABLE IF NOT EXISTS {$s('reglements')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, montant DECIMAL(12,2) NOT NULL, mode VARCHAR(20) NOT NULL, reference VARCHAR(60) NOT NULL DEFAULT '', contre INT NULL UNIQUE, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('ecritures_client')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, type VARCHAR(20) NOT NULL, montant DECIMAL(12,2) NOT NULL, commande_id INT NULL UNIQUE, reglement_id INT NULL UNIQUE, echeance DATE NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('relances')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, note VARCHAR(200) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('mouvements_externes')} (ref VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, empreinte CHAR(64) NOT NULL, mouvement_id INT NOT NULL UNIQUE, annule VARCHAR(64) NULL) $o",
         "CREATE TABLE IF NOT EXISTS {$s('deblocages')} (commande_id INT PRIMARY KEY, depassement DECIMAL(12,2) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o",
     ];
     foreach ($sql as $x) db()->exec($x);

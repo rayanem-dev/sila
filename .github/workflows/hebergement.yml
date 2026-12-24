@@ -19,6 +19,7 @@ jobs:
         run: |
           for f in $(git ls-files '*.php'); do php -l "$f" > /dev/null; done
           node --test tests/android.test.js
+          php tests/signature.php
       - name: Préparer le site
         env:
           DB_HOST: ${{ secrets.DB_HOST }}

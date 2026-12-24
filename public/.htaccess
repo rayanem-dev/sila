@@ -4,6 +4,7 @@ RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # API de la console JawlaDev
 RewriteRule ^jawla-admin/v1/ jawla-admin.php [L]
+RewriteRule ^api/v1/inventaire$ api.php [L,QSA]
 RewriteRule ^_prive/ - [F]
 <IfModule mod_headers.c>
   <FilesMatch "^(index\.php|sw\.js|version\.json|manifest\.json)$">

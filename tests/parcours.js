@@ -6,7 +6,7 @@ const racine = path.join(__dirname, '..'), BASE = 'http://127.0.0.1:8099/';
 const captures = process.env.CAPTURES || '';
 
 (async () => {
-  const srv = spawn('php', ['-S', '127.0.0.1:8099', '-t', path.join(racine, 'public')], { env: process.env, stdio: 'ignore' });
+  const srv = spawn('php', ['-S', '127.0.0.1:8099', '-t', path.join(racine, 'public')], { env: process.env, stdio: process.env.LOGS ? ['ignore', 'ignore', 'inherit'] : 'ignore' });
   await new Promise(r => setTimeout(r, 800));
   const nav = await chromium.launch();
   const erreurs = [], chevauchements = [], debords = [];
@@ -147,8 +147,8 @@ const captures = process.env.CAPTURES || '';
     const csv = await (await g.request.get(BASE + 'index.php?p=echanges&export=articles')).text();
     assert.ok(csv.startsWith('\uFEFFid;code;designation_fr'));
     const importer = async (nom, contenu) => { await aller(g, 'p=echanges'); await g.setInputFiles('[name=fichier]', { name: nom, mimeType: 'text/plain', buffer: Buffer.from(contenu) }); await envoyer(g, 'main form button'); return g.innerText('.flash'); };
-    assert.ok((await importer('a.json', JSON.stringify(exp))).includes('+0 · ~3 · ×0'), 'réimport sans doublon');
-    assert.ok((await importer('a.csv', csv)).includes('+0 · ~3 · ×0'));
+    assert.match(await importer('a.json', JSON.stringify(exp)), /\+0 · ~0 · =\d+ · ×0/, 'réimport sans doublon');
+    assert.ok((await importer('a.csv', csv)).includes('+0 · ~0 · =3 · ×0'));
     assert.ok((await importer('b.json', JSON.stringify({ format: 'jard.inventaire', version: '1.0', articles: [{ id: 'art_x', code: 'IMP-1', designation: { fr: '=Article importé' }, unite: 'sac', suivi: 'quantite', actif: true, prix: '50' }] }))).includes('+1 ·'));
     assert.ok((await (await g.request.get(BASE + 'index.php?p=echanges&export=articles')).text()).includes("'=Article importé"), 'formule neutralisée');
     assert.ok((await importer('c.json', '{"format":"jard.inventaire","version":"2.0","articles":[]}')).includes('non reconnu'));
@@ -172,6 +172,40 @@ const captures = process.env.CAPTURES || '';
     await cpt.fill('[name=note]', 'Appel de relance'); await envoyer(cpt, 'input[value=relance] ~ button');
     await aller(d, 'p=compte&id=2'); assert.ok((await texte(d)).includes('Détaillant exemple A') && !(await texte(d)).includes('Appel de relance'), 'le détaillant ne voit que son compte');
     assert.strictEqual((await aller(prp, 'p=comptes')).status(), 403);
+
+    // Excel : aller-retour sans rien créer
+    await aller(g, 'p=echanges');
+    const [xl] = await Promise.all([g.waitForEvent('download'), g.click('a:text("Excel")')]);
+    const classeur = path.join(process.env.MAILS, '..', 'inv.xlsx'); await xl.saveAs(classeur);
+    await g.setInputFiles('[name=fichier]', classeur); await envoyer(g, 'input[type=file] >> xpath=../../button');
+    assert.ok((await texte(g)).includes('+0 · ~0'), 'Excel relu sans doublon : ' + await g.locator('.flash').first().innerText());
+    assert.ok((await texte(g)).includes('×0'));
+
+    // API signée entre applications
+    await g.fill('[name=nom]', 'Application de test'); await envoyer(g, 'button[value=cle]');
+    const [, kid, secret] = (await g.innerText('.cle')).match(/X-JD-Key: ([a-f0-9]{16})\s+([a-f0-9]{64})/);
+    const inventaire = async (methode, chemin, corps = '', plus = {}, avec = secret) => {
+      const heure = String(Math.floor(Date.now() / 1000)), nonce = plus.nonce || crypto.randomBytes(16).toString('hex');
+      const sig = crypto.createHmac('sha256', avec).update([methode, chemin, heure, nonce, crypto.createHash('sha256').update(corps).digest('hex')].join('\n')).digest('hex');
+      const r = await fetch(BASE + chemin.slice(1), { method: methode, body: corps || undefined, headers: { 'X-JD-Key': kid, 'X-JD-Time': heure, 'X-JD-Nonce': nonce, 'X-JD-Sig': sig, ...(methode === 'POST' ? { 'X-JD-Idem': plus.idem || crypto.randomBytes(16).toString('hex') } : {}) } });
+      const t = await r.text(); return { code: r.status, j: t ? JSON.parse(t) : null };
+    };
+    let inv1 = await inventaire('GET', '/api/v1/inventaire'); assert.strictEqual(inv1.code, 200); assert.strictEqual(inv1.j.format, 'jard.inventaire');
+    assert.strictEqual((await inventaire('GET', '/api/v1/inventaire?depuis=' + inv1.j.curseur)).j.mouvements.length, 0);
+    assert.strictEqual((await inventaire('GET', '/api/v1/inventaire', '', {}, 'mauvaise-cle')).code, 401);
+    const n1 = crypto.randomBytes(16).toString('hex'); assert.strictEqual((await inventaire('GET', '/api/v1/inventaire', '', { nonce: n1 })).code, 200); assert.strictEqual((await inventaire('GET', '/api/v1/inventaire', '', { nonce: n1 })).code, 401, 'rejeu');
+    const emplacement = inv1.j.emplacements[0].id, art = inv1.j.articles[0].id;
+    const mvt = (id, plus) => ({ id, date: '2026-12-24T08:00:00Z', type: 'entree', article: art, quantite: '3', de: null, vers: emplacement, ...plus });
+    const envoi = (mouvements) => JSON.stringify({ format: 'jard.inventaire', version: '1.0', mouvements });
+    const statuts = r => r.j.resultats.map(x => x.raison || x.statut);
+    const corps = envoi([mvt('ext-1'), mvt('ext-2', { type: 'sortie', de: emplacement, vers: null, quantite: '999999' }), mvt('ext-3', { vers: 'camion-inconnu' }), inv1.j.mouvements[0]]);
+    let env = await inventaire('POST', '/api/v1/inventaire', corps); assert.strictEqual(env.code, 200);
+    assert.deepStrictEqual(statuts(env), ['cree', 'stock_insuffisant', 'emplacement_inconnu', 'deja_recu']);
+    assert.strictEqual(statuts(await inventaire('POST', '/api/v1/inventaire', corps))[0], 'deja_recu');
+    assert.deepStrictEqual(statuts(await inventaire('POST', '/api/v1/inventaire', envoi([mvt('ext-1', { quantite: '4' })]))), ['contenu_different']);
+    const annul = mvt('ext-4', { type: 'annulation', de: emplacement, vers: null, annule: 'ext-1' });
+    assert.deepStrictEqual(statuts(await inventaire('POST', '/api/v1/inventaire', envoi([annul, { ...annul, id: 'ext-5' }]))), ['cree', 'deja_annule']);
+    await envoyer(g, 'button[value=revoquer]'); assert.strictEqual((await inventaire('GET', '/api/v1/inventaire')).code, 401, 'clé révoquée');
 
     // Sauvegarde puis restauration de son propre espace
     await aller(g, 'p=sauvegardes'); await envoyer(g, 'button[value=creer]');

@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.6",
+      "date": "2026-12-24",
+      "fr": [
+        "Échanges d’inventaire : Excel, import des mouvements et liaison sécurisée avec d’autres applications."
+      ],
+      "en": [
+        "Inventory exchange: Excel, movement import and secure link with other applications."
+      ],
+      "ar": [
+        "تبادل الجرد: Excel، استيراد الحركات وربط آمن مع تطبيقات أخرى."
+      ]
+    },
+    {
       "version": "2026.12.24.5",
       "date": "2026-12-24",
       "fr": [

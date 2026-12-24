@@ -147,10 +147,10 @@ const TEXTES = [
     'exporter' => ['Exporter', 'Export', 'تصدير'],
     'importer' => ['Importer des articles', 'Import items', 'استيراد المنتجات'],
     'export_aide' => ['Format universel d’inventaire Jard : articles, dépôt et mouvements. Aucun prix.', 'Jard universal inventory format: items, warehouse and movements. No prices.', 'صيغة الجرد الموحدة Jard: المنتجات والمستودع والحركات. دون أسعار.'],
-    'import_aide' => ['Fichier Jard JSON ou CSV des articles (2 Mo au plus). Les articles existants sont mis à jour ; les prix sont ignorés.', 'Jard JSON or items CSV file (2 MB at most). Existing items are updated; prices are ignored.', 'ملف Jard بصيغة JSON أو CSV للمنتجات (2 ميغا كحد أقصى). تُحدَّث المنتجات الموجودة وتُتجاهل الأسعار.'],
+    'import_aide' => ['Fichier JSON, CSV ou Excel au format jard.inventaire. Les articles sont créés ou mis à jour (jamais les prix) ; les mouvements ne sont pris que pour ce dépôt, sans rendre le stock négatif.', 'JSON, CSV or Excel file in jard.inventaire format. Items are created or updated (never prices); movements are accepted only for this warehouse and never make stock negative.', 'ملف JSON أو CSV أو Excel بصيغة jard.inventaire. تُنشأ الأصناف أو تُحدّث (دون الأسعار)، ولا تُقبل الحركات إلا لهذا المستودع ودون أن يصبح المخزون سالبا.'],
     'fichier' => ['Fichier', 'File', 'الملف'],
     'fichier_refuse' => ['Fichier non reconnu ou trop grand.', 'File not recognised or too large.', 'الملف غير معروف أو كبير جدا.'],
-    'import_fait' => ['Import terminé (ajoutés · modifiés · refusés) :', 'Import done (added · updated · rejected):', 'انتهى الاستيراد (المضافة · المعدلة · المرفوضة):'],
+    'import_fait' => ['Import terminé (ajoutés · modifiés · déjà présents · refusés) :', 'Import done (added · updated · already there · refused):', 'تم الاستيراد (المضافة · المعدّلة · الموجودة · المرفوضة):'],
     'depot_nom' => ['Dépôt', 'Warehouse', 'المستودع'],
     'comptes' => ['Comptes clients', 'Customer accounts', 'حسابات الزبائن'],
     'compte' => ['Compte', 'Account', 'الحساب'],
@@ -199,6 +199,12 @@ const TEXTES = [
     'lic_essai' => ['Évaluation', 'Trial', 'تجربة'],
     'lic_suspendu' => ['Suspendu', 'Suspended', 'موقوف'],
     'lic_lecture_seule' => ['Lecture seule', 'Read-only', 'للقراءة فقط'],
+    'cles_api' => ['Liaison avec d’autres applications', 'Links with other applications', 'الربط مع تطبيقات أخرى'],
+    'cles_aide' => ['Créez une clé par application (Madar, Jard…). Révoquez-la pour couper la liaison.', 'Create one key per application (Madar, Jard…). Revoke it to cut the link.', 'أنشئ مفتاحا لكل تطبيق (مدار، جرد…). ألغِه لقطع الربط.'],
+    'cle_une_fois' => ['Copiez cette clé maintenant : elle ne sera plus affichée.', 'Copy this key now: it will not be shown again.', 'انسخ هذا المفتاح الآن: لن يظهر مرة أخرى.'],
+    'cle_nom' => ['Nom de l’application', 'Application name', 'اسم التطبيق'],
+    'cle_creer' => ['Créer une clé', 'Create a key', 'إنشاء مفتاح'],
+    'revoquer' => ['Révoquer', 'Revoke', 'إلغاء'],
 ];
 function langue(): string { $l = $_COOKIE['lang'] ?? 'fr'; return in_array($l, ['fr', 'en', 'ar'], true) ? $l : 'fr'; }
 function t(string $k): string { return TEXTES[$k][['fr' => 0, 'en' => 1, 'ar' => 2][langue()]] ?? $k; }

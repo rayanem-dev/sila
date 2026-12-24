@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 if (str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), '/jawla-admin/v1/')) { require __DIR__ . '/jawla-admin.php'; exit; }
+if (str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), '/api/v1/inventaire')) { require __DIR__ . '/api.php'; exit; }
 require __DIR__ . '/_chemins.php';
 require SILA_RACINE . '/src/bootstrap.php';
 check_csrf();
