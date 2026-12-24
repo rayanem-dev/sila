@@ -1,7 +1,7 @@
 // Parcours complet : node tests/parcours.js (MySQL local ; base VIDE désignée par SILA_CONFIG). Données fictives.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
-const fs = require('fs'), path = require('path'), assert = require('assert');
+const fs = require('fs'), path = require('path'), assert = require('assert'), crypto = require('crypto');
 const racine = path.join(__dirname, '..'), BASE = 'http://127.0.0.1:8099/';
 const captures = process.env.CAPTURES || '';
 
@@ -173,6 +173,66 @@ const captures = process.env.CAPTURES || '';
     await aller(d, 'p=compte&id=2'); assert.ok((await texte(d)).includes('Détaillant exemple A') && !(await texte(d)).includes('Appel de relance'), 'le détaillant ne voit que son compte');
     assert.strictEqual((await aller(prp, 'p=comptes')).status(), 403);
 
+    // Sauvegarde puis restauration de son propre espace
+    await aller(g, 'p=sauvegardes'); await envoyer(g, 'button[value=creer]');
+    await aller(g, 'p=catalogue'); await g.fill('[name=reference]', 'APRES'); await g.fill('[name=designation]', 'Article ajouté après'); await g.fill('[name=unite]', 'pièce'); await envoyer(g, 'main form.grille button');
+    await aller(g, 'p=sauvegardes'); await g.fill('[name=confirme]', 'mauvais'); await envoyer(g, 'input[value=restaurer] ~ button');
+    assert.strictEqual(await g.locator('.flash.err').count(), 1);
+    await g.fill('[name=confirme]', 'demo-a'); await envoyer(g, 'input[value=restaurer] ~ button');
+    await aller(g, 'p=catalogue'); assert.ok(!(await texte(g)).includes('Article ajouté après') && (await texte(g)).includes('Article exemple 1'), 'restauré');
+    await aller(g, 'p=sauvegardes');
+    const [dl] = await Promise.all([g.waitForEvent('download'), g.click('button[value=telecharger] >> nth=0')]);
+    assert.ok(fs.readFileSync(await dl.path()).slice(0, 4).toString() === 'SBK1', 'fichier chiffré');
+
+    // Console JawlaDev : signature, clients, évaluation, licence, idempotence, sauvegardes
+    const cle = 'cle-console-de-test-0123456789-abcdef';
+    const api = async (methode, route, corps = null, plus = {}) => {
+      const brut = corps ? JSON.stringify(corps) : '', chemin = '/jawla-admin/v1/' + route, heure = Math.floor(Date.now() / 1000), nonce = crypto.randomBytes(16).toString('hex');
+      const sig = crypto.createHmac('sha256', cle).update([methode, chemin, heure, nonce, crypto.createHash('sha256').update(brut).digest('hex')].join('\n')).digest('hex');
+      const r = await fetch(BASE + chemin.slice(1), { method: methode, body: brut || undefined, headers: { 'X-JD-Time': String(heure), 'X-JD-Nonce': nonce, 'X-JD-Sig': sig, ...plus } });
+      const t = await r.text(); return { code: r.status, j: t ? JSON.parse(t) : null };
+    };
+    assert.strictEqual((await fetch(BASE + 'jawla-admin/v1/clients')).status, 401);
+    let r = await api('GET', 'clients');
+    assert.strictEqual(r.code, 200); assert.deepStrictEqual(r.j.clients.map(x => x.id), ['demo-a', 'demo-b']);
+    assert.ok(!/mot_de_passe|\$2y\$/.test(JSON.stringify(r.j)));
+    const idem = { 'X-JD-Idem': crypto.randomBytes(16).toString('hex') };
+    const eva = { nom: 'Société Évaluation', contact_email: 'contact@exemple.test', jours: 14 };
+    r = await api('POST', 'evaluation', eva, idem); assert.strictEqual(r.code, 200); assert.strictEqual(r.j.client.licence.statut, 'essai');
+    const idEva = r.j.client.id;
+    assert.strictEqual((await api('POST', 'evaluation', eva, idem)).j.client.id, idEva, 'même idem : rien de refait');
+    assert.strictEqual((await api('GET', 'clients')).j.clients.length, 3);
+    const mails = fs.readdirSync(process.env.MAILS).map(f => fs.readFileSync(path.join(process.env.MAILS, f), 'utf8'));
+    assert.strictEqual(mails.length, 1);
+    const inv = await personne();
+    await inv.goto(BASE + 'index.php?' + mails[0].match(/index\.php\?(p=invitation&j=[a-f0-9]+)/)[1]);
+    await inv.fill('[name=mdp]', MDP); await envoyer(inv, 'main form button');
+    await connexion(inv, idEva, 'gerant', MDP); assert.ok(inv.url().includes('p=accueil'));
+    const ids = () => ({ 'X-JD-Idem': crypto.randomBytes(16).toString('hex') });
+    assert.strictEqual((await api('POST', 'licence', { id: idEva, action: 'fin', date: '2020-01-01' }, ids())).j.client.licence.statut, 'lecture_seule');
+    await aller(inv, 'p=catalogue'); await inv.fill('[name=reference]', 'X'); await inv.fill('[name=designation]', 'X'); await inv.fill('[name=unite]', 'x'); await envoyer(inv, 'main form.grille button');
+    assert.ok((await texte(inv)).includes('Rien pour'), 'lecture seule');
+    assert.strictEqual((await api('POST', 'licence', { id: idEva, action: 'suspendre' }, ids())).j.client.licence.statut, 'suspendu');
+    await aller(inv, 'p=accueil'); assert.ok(inv.url().includes('p=login'), 'suspendu : déconnecté');
+    r = await api('POST', 'licence', { id: idEva, action: 'convertir', type: 'annuel', fin: '2030-01-01', limite_utilisateurs: 3 }, ids()); assert.strictEqual(r.code, 200);
+    assert.strictEqual((await api('POST', 'licence', { id: idEva, action: 'convertir', type: 'annuel', fin: '2030-01-01' }, ids())).code, 409);
+    assert.strictEqual((await api('POST', 'licence', { id: 'inconnu', action: 'suspendre' }, ids())).code, 404);
+    r = await api('POST', 'sauvegarde', { espace: 'tous', type: 'auto' }, ids()); assert.strictEqual(r.code, 200); assert.strictEqual(r.j.echecs.length, 0);
+    r = await api('GET', 'sauvegardes'); assert.ok(r.j.sauvegardes.length >= 4 && r.j.derniere_ok);
+    const signe = await api('GET', 'sauvegardes/' + r.j.sauvegardes[0].id + '/fichier'); assert.strictEqual(signe.code, 200);
+    const f1 = await fetch(signe.j.url); assert.strictEqual(f1.status, 200); assert.strictEqual((await fetch(signe.j.url)).status, 404, 'lien à usage unique');
+
+    // Démonstration
+    const v = await personne();
+    await connexion(v, 'demo', 'demo', 'demo');
+    assert.ok(v.url().includes('p=accueil'));
+    await envoyer(v, 'button[value=preparateur]'); assert.ok((await v.innerText('.qui')).includes('Préparateur'));
+    await envoyer(v, 'button[value=detaillant]'); assert.ok((await v.innerText('.qui')).includes('Détaillant'));
+    await envoyer(v, 'button[value=gerant]');
+    await aller(v, 'p=utilisateurs'); await v.fill('[name=nom]', 'Intrus'); await v.fill('[name=identifiant]', 'intrus'); await v.fill('[name=mdp]', MDP); await envoyer(v, 'main form.grille button');
+    assert.ok((await texte(v)).includes('indisponible dans la démonstration') && !(await texte(v)).includes('Intrus'));
+    assert.ok(!(await api('GET', 'clients')).j.clients.some(x => x.id === 'demo'), 'démo hors console');
+
     // Jeton CSRF absent : refusé
     assert.strictEqual((await g.request.post(BASE + 'index.php?p=reglages', { form: { remise_max: '100' } })).status(), 419);
 
@@ -192,9 +252,10 @@ const captures = process.env.CAPTURES || '';
     // Tous les écrans de tous les profils : 3 langues, 2 thèmes, 390 px et ordinateur
     const anonyme = await personne();
     const ecrans = [
-      [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48)], 'anonyme'],
+      [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48), 'p=invitation&j=' + 'a'.repeat(48)], 'anonyme'],
+      [v, ['p=accueil', 'p=commandes', 'p=comptes', 'p=stock', 'p=sauvegardes'], 'demo'],
       [ed, ['p=societes'], 'editeur'],
-      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
+      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages', 'p=sauvegardes'], 'gerant'],
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
       [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges'], 'depot'],
       [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],

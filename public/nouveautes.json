@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.5",
+      "date": "2026-12-24",
+      "fr": [
+        "Sauvegardes de votre espace, licences et démonstration."
+      ],
+      "en": [
+        "Backups of your space, licences and demo."
+      ],
+      "ar": [
+        "نسخ احتياطية لمساحتكم، الرخص والنسخة التجريبية."
+      ]
+    },
+    {
       "version": "2026.12.24.4",
       "date": "2026-12-24",
       "fr": [

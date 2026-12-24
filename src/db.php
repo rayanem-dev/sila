@@ -24,10 +24,24 @@ function tb(string $nom, ?int $societe = null): string {
     return "s{$id}_{$nom}";
 }
 
+/** Toutes les tables d'une société (sauvegardes et remise à zéro de la démonstration). */
+const TABLES_SOCIETE = ['utilisateurs', 'tarifs', 'articles', 'tarif_lignes', 'detaillants', 'commandes', 'commande_lignes', 'depots', 'mouvements_stock', 'receptions', 'bons_livraison', 'bl_lignes', 'credit', 'reglements', 'ecritures_client', 'relances', 'deblocages'];
+
+function mettre_a_niveau(): void {
+    creer_tables_editeur();
+    foreach (rows('SELECT id FROM societes') as $s) creer_tables_societe((int)$s['id']);
+}
+
 function creer_tables_editeur(): void {
     $o = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     db()->exec("CREATE TABLE IF NOT EXISTS editeurs (id INT AUTO_INCREMENT PRIMARY KEY, identifiant VARCHAR(60) NOT NULL UNIQUE, mot_de_passe VARCHAR(255) NOT NULL) $o");
     db()->exec("CREATE TABLE IF NOT EXISTS societes (id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(30) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL, active TINYINT NOT NULL DEFAULT 1, remise_max DECIMAL(5,2) NOT NULL DEFAULT 0, creee_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o");
+    // Colonnes ajoutées après la première version (mise à niveau sans perte).
+    $presentes = array_column(rows('SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', ['societes']), 'c');
+    foreach (['contact_email' => 'VARCHAR(160) NULL', 'licence_type' => "VARCHAR(10) NOT NULL DEFAULT 'autre'", 'licence_debut' => 'DATE NULL', 'licence_fin' => 'DATE NULL', 'limite_utilisateurs' => 'INT NULL', 'derniere_connexion' => 'DATETIME NULL'] as $c => $type)
+        if (!in_array($c, $presentes, true)) db()->exec("ALTER TABLE societes ADD COLUMN $c $type");
+    db()->exec("CREATE TABLE IF NOT EXISTS invitations (jeton_hash CHAR(64) PRIMARY KEY, societe_id INT NOT NULL, utilisateur_id INT NOT NULL, expire_le DATETIME NOT NULL) $o");
+    db()->exec("CREATE TABLE IF NOT EXISTS reglages_editeur (cle VARCHAR(40) PRIMARY KEY, valeur VARCHAR(200) NOT NULL) $o");
     db()->exec("CREATE TABLE IF NOT EXISTS essais_connexion (cle CHAR(64) NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (cle, le)) $o");
 }
 

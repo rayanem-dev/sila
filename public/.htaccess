@@ -2,6 +2,9 @@ DirectoryIndex index.php
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# API de la console JawlaDev
+RewriteRule ^jawla-admin/v1/ jawla-admin.php [L]
+RewriteRule ^_prive/ - [F]
 <IfModule mod_headers.c>
   <FilesMatch "^(index\.php|sw\.js|version\.json|manifest\.json)$">
     Header set Cache-Control "no-cache"

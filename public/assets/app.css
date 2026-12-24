@@ -35,3 +35,4 @@ button.sec,.btn.sec{background:transparent;color:var(--b)}
 .signature{margin-top:28px;min-height:60px}
 @media print{header,nav,.sans-impression,footer,body>*:not(main){display:none!important}body{background:#fff;color:#000;padding:0}.bloc{background:#fff;border:0;color:#000}}
 .manque{color:var(--r)}
+.demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:8px 14px;border-bottom:1px dashed var(--l)}.demo button{padding:4px 9px;font-size:13px}

@@ -6,6 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('enregistre');
     } elseif (!in_array($role, ROLES, true) || post('nom') === '' || mb_strlen(post('identifiant')) < 3) flash('champs_invalides', 'err');
     elseif (mb_strlen($mdp) < 8) flash('mdp_court', 'err');
+    elseif ($moi['limite_utilisateurs'] !== null && val('SELECT COUNT(*) FROM ' . tb('utilisateurs') . ' WHERE actif=1') >= $moi['limite_utilisateurs']) flash('limite_atteinte', 'err');
     elseif (val('SELECT 1 FROM ' . tb('utilisateurs') . ' WHERE identifiant=?', [post('identifiant')])) flash('deja_pris', 'err');
     else {
         q('INSERT INTO ' . tb('utilisateurs') . ' (identifiant, nom, role, mot_de_passe) VALUES (?, ?, ?, ?)', [post('identifiant'), post('nom'), $role, password_hash($mdp, PASSWORD_DEFAULT)]);

@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 // Première installation : crée les tables de l'éditeur et son compte. Refuse dès qu'un compte existe.
-require __DIR__ . '/../src/bootstrap.php';
+require __DIR__ . '/_chemins.php';
+require SILA_RACINE . '/src/bootstrap.php';
 creer_tables_editeur();
 header('Content-Type: text/html; charset=utf-8');
 if (val('SELECT COUNT(*) FROM editeurs') > 0) { http_response_code(403); exit('Déjà installé.'); }

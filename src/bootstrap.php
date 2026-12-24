@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 /** Version publiée : identique à public/version.json (contrôlé par tests/parcours.js). */
-const APP_VERSION = '2026.12.24.4';
+const APP_VERSION = '2026.12.24.5';
 
-$cfgFile = getenv('SILA_CONFIG') ?: __DIR__ . '/../config.php';
+defined('SILA_RACINE') || define('SILA_RACINE', dirname(__DIR__));
+$cfgFile = getenv('SILA_CONFIG') ?: SILA_RACINE . '/config.php';
 $GLOBALS['cfg'] = is_file($cfgFile) ? require $cfgFile : null;
 if (!$GLOBALS['cfg']) { http_response_code(503); exit('Sila : config.php manquant (copier config.sample.php).'); }
 date_default_timezone_set($GLOBALS['cfg']['timezone'] ?? 'Africa/Algiers');
@@ -16,7 +17,7 @@ set_exception_handler(function (Throwable $e): void {
     echo '<!doctype html><meta charset="utf-8"><p>Erreur interne · Internal error · خطأ داخلي</p>';
 });
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('SILA_API')) {
     session_name('sila');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
     session_start();
@@ -24,6 +25,8 @@ if (PHP_SAPI !== 'cli') {
     header('Referrer-Policy: same-origin');   // le lien d'accès d'un détaillant ne doit pas fuiter
     header('X-Content-Type-Options: nosniff');
 }
+
+function conf(string $k, $defaut = null) { return $k === 'data_dir' ? ($GLOBALS['cfg'][$k] ?? SILA_RACINE . '/data') : ($GLOBALS['cfg'][$k] ?? $defaut); }
 
 require __DIR__ . '/lang.php';
 require __DIR__ . '/db.php';
@@ -55,3 +58,7 @@ function uuid(): string {
 }
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/Sauvegardes.php';
+require __DIR__ . '/sauvegardes_sila.php';
+require __DIR__ . '/console.php';
+require __DIR__ . '/demo.php';

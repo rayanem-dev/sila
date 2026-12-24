@@ -6,12 +6,12 @@ const ROLES = ['gerant', 'depot', 'preparateur', 'commercial', 'comptable'];
 /** Pages permises par rôle (le menu suit la même liste). */
 const PAGES = [
     'editeur'    => ['societes'],
-    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'comptes', 'compte', 'recu', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages'],
-    'depot'      => ['accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'echanges'],
-    'preparateur' => ['accueil', 'preparations', 'preparation', 'bon'],
-    'commercial' => ['accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
-    'comptable'  => ['accueil', 'commandes', 'commande', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
-    'detaillant' => ['accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'compte', 'recu'],
+    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'comptes', 'compte', 'recu', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages', 'sauvegardes', 'voir'],
+    'depot'      => ['voir', 'accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'echanges'],
+    'preparateur' => ['voir', 'accueil', 'preparations', 'preparation', 'bon'],
+    'commercial' => ['voir', 'accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
+    'comptable'  => ['voir', 'accueil', 'commandes', 'commande', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
+    'detaillant' => ['voir', 'accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'compte', 'recu'],
 ];
 
 /** Personne connectée, relue en base à chaque requête (compte ou société désactivés = déconnexion). */
@@ -36,7 +36,8 @@ function moi(): ?array {
             if ($u && hash_equals((string)($_SESSION['empreinte'] ?? ''), hash('sha256', $u['jeton'] . $u['code_hash'])))
                 $moi = ['id' => $id, 'role' => 'detaillant', 'nom' => $u['nom']];
         }
-        if ($moi) $moi += ['societe' => $soc['nom'], 'code' => $soc['code'], 'remise_max' => $soc['remise_max']];
+        if ($moi) $moi += ['societe' => $soc['nom'], 'code' => $soc['code'], 'remise_max' => $soc['remise_max'], 'demo' => $soc['code'] === CODE_DEMO,
+            'lecture_seule' => statut_licence($soc) === 'lecture_seule', 'limite_utilisateurs' => $soc['limite_utilisateurs']];
     }
     return $moi;
 }

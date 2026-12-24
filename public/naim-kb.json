@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.4",
+  "version": "2026.12.24.5",
   "passages": [
     {
       "id": "connexion-1",
@@ -192,6 +192,30 @@
       "langue": "ar",
       "titre": "الدين والدفعات",
       "texte": "يزيد حساب التاجر عند تأكيد التسليم وينقص مع كل دفعة. عند تجاوز السقف لا يرفع الحجب إلا المسير. الدفعة الخاطئة تُعكس ولا تُحذف.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "sauvegardes-1",
+      "langue": "fr",
+      "titre": "Sauvegardes",
+      "texte": "Le gérant peut sauvegarder, télécharger et restaurer les données de sa société. Pour restaurer, il retape le code société.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "sauvegardes-1",
+      "langue": "en",
+      "titre": "Backups",
+      "texte": "The manager can back up, download and restore the company data. To restore, type the company code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "sauvegardes-1",
+      "langue": "ar",
+      "titre": "النسخ الاحتياطية",
+      "texte": "يمكن للمسير إنشاء نسخة من بيانات الشركة وتنزيلها واسترجاعها. للاسترجاع يعيد كتابة رمز الشركة.",
       "url": "/index.php",
       "audience": "utilisateur"
     }

@@ -2,17 +2,19 @@
 
 Application de l'écosystème JawlaDev. Voir `CLAUDE.md` et `docs/`.
 
-## Lots 1 et 2 (version 2026.12.24.4)
+## Lots 1 et 2 (version 2026.12.24.5)
 
 Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Stock par mouvements : réceptions, préparation, bons de livraison imprimables sans prix, retours, casse, inventaire. Import des articles et export au format `jard.inventaire` 1.0 (format encore en projet chez Jard, non validé par le propriétaire ; JSON et CSV ; ni Excel, ni API signée, ni import de mouvements pour l’instant). Trois langues.
 
 Lot 3 : comptes clients, plafond avec déblocage par le gérant, règlements avec reçu (contre-passation, jamais d’effacement), échéances et relances.
 
-Pas encore faits : terrain (lot 4), Madar (lot 5), Android, démo, route `/jawla-admin/v1/…`, sauvegardes, déploiement et kit commercial (lot 6).
+Vitrine : licences (lecture seule à l’échéance), API `/jawla-admin/v1/…` (clients, évaluation, licence, sauvegardes), sauvegardes chiffrées (brique `lib` copiée telle quelle), démonstration `demo` / `demo`, publication manuelle (`.github/workflows/hebergement.yml`, secrets listés en tête du fichier ; puis `install.php` une fois).
+
+Pas encore faits : terrain (lot 4), Madar (lot 5), kit commercial ; aucun APK compilé.
 
 ## Installer
 
-1. Base MySQL / MariaDB vide ; copier `config.sample.php` en `config.php` (hors dépôt) avec une clé d'installation d'au moins 16 caractères.
+1. Extensions PHP : `pdo_mysql`, `mbstring`, `openssl`, `iconv`. Base MySQL / MariaDB vide ; copier `config.sample.php` en `config.php` (hors dépôt) avec une clé d'installation d'au moins 16 caractères.
 2. Racine web = `public/` ; `src/`, `views/` et `config.php` restent hors du web.
 3. Ouvrir `install.php` une fois (compte éditeur), puis créer les sociétés.
 
