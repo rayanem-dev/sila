@@ -103,36 +103,29 @@ Règles :
 - Stock disponible = somme des mouvements moins les réservations.
 - Encours = somme des écritures du compte client.
 
-## 7. Échange avec Madar (`jd-echange/1`)
+## 7. Échange avec Madar (`jawladev.echange/1`)
 
-Format convenu entre les sessions Sila et Madar ; à confirmer par le propriétaire. Référence complète : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`).
+Format adopté par les sessions Sila et Madar ; à confirmer par le propriétaire. **Texte de référence unique** : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`) ; ce qui suit n'en est que le résumé.
 
 ### 7.1 Liaison et transport
 
-Le gérant génère la clé dans une application (société, secret, adresse) et la colle dans l'autre ; un appel signé la vérifie. Clé révocable, jamais dans le dépôt. Sans liaison, Sila fonctionne entièrement seule.
+Une clé par paire (client Sila ↔ client Madar), révocable, jamais dans le dépôt. Sans liaison, Sila fonctionne entièrement seule. La procédure de liaison dans les écrans reste à définir.
 
-`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Societe`, `X-JD-Horodatage` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nhorodatage\nidem\nsha256hex(corps)"`.
-
-Réponses : 200 accepté ou déjà reçu, 401, 409 (même `id` avec un corps différent, ou trop tard), 422. En cas de panne, le message reste en file ; un réessai garde `id` et corps, et renouvelle l'horodatage et la signature.
+`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Cle`, `X-JD-Heure` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nheure\nidem\nsha256hex(corps)"`. Réponses : 200, 401, 409, 422 ; réessai avec le même `id` sur erreur réseau ou 5xx.
 
 ### 7.2 Messages
 
-| Sens | Événement | Effet |
+| Sens | Type | Effet |
 |---|---|---|
-| Sila → Madar | `commande.validee` | Crée un arrêt de tournée |
-| Sila → Madar | `commande.modifiee` | Remplace la commande si la révision est supérieure et le chargement non commencé |
-| Sila → Madar | `commande.annulee` | Retire l'arrêt, sauf s'il est trop tard |
-| Madar → Sila | `livraison.planifiee` | Date et tournée |
-| Madar → Sila | `livraison.faite` | `statut` = `complete`, `partielle` ou `echouee` ; quantités, motif, encaissement |
+| Sila → Madar | `commande.validee` | Un arrêt par commande ; renvoyé avec une révision supérieure, il la remplace tant que le chargement n'a pas commencé |
+| Sila → Madar | `commande.annulee` | Retire l'arrêt ; refusé après livraison |
+| Madar → Sila | `livraison.planifiee` | Date prévue |
+| Madar → Sila | `livraison.faite` | Quantités livrées et rendues, encaissement, preuve |
+| Madar → Sila | `livraison.echec` | Motif |
 
-### 7.3 Objets
+### 7.3 Données que Sila doit fournir
 
-- Enveloppe : `format`, `evenement`, `id`, `emis_le`, `commande{}`, et `livraison{}` pour les messages `livraison.*`.
-- `commande`, obligatoire : `id` (UUID), `numero`, `revision`, `client{id, nom}`, `lignes[{id, article{id, designation}, quantite, unite, coefficient}]`, `devise`, `montant_a_encaisser` (`"0.00"` si rien). `prix_unitaire` obligatoire sur chaque ligne quand un encaissement est attendu.
-- `commande`, facultatif : adresse, téléphone et position du client, référence et code-barres de l'article, `livraison_souhaitee`, `creneau{de, a}`, `poids_kg`, `volume_m3`, `note`.
-- Annulation et livraison : `id` et `numero` (plus `revision` à l'annulation).
-- `livraison.faite` : `statut`, `faite_le`, `lignes[{id, quantite_livree, quantite_rendue}]`, `motif` si non complète.
-- UUID partout ; quantités et montants en chaînes décimales ; champ inconnu ignoré.
+Enveloppe `format`, `type`, `id`, `emis_le`, `commande`. Commande : `ref` (UUID), `revision`, client (`ref`, `nom`, adresse, téléphone, position), lignes (numéro, article `ref` / `nom` / code-barres, `quantite`, `unite`, `coefficient`, `prix_unitaire`), devise, montant à encaisser. Quantités et montants en chaînes décimales.
 
 ### 7.5 Stock et Jard
 
