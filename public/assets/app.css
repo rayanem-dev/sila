@@ -37,3 +37,4 @@ button.sec,.btn.sec{background:transparent;color:var(--b)}
 .manque{color:var(--r)}
 .demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:8px 14px;border-bottom:1px dashed var(--l)}.demo button{padding:4px 9px;font-size:13px}
 .cle{word-break:break-all;font-family:monospace;border:1px dashed var(--l);padding:8px;border-radius:8px}
+.seulement-impression{display:none}@media print{.seulement-impression{display:block}}

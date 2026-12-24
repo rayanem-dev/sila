@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.8",
+      "date": "2026-12-24",
+      "fr": [
+        "Échéancier, journal des règlements et relevé de compte imprimable."
+      ],
+      "en": [
+        "Due dates, payments journal and printable account statement."
+      ],
+      "ar": [
+        "جدول الاستحقاقات وسجل الدفعات وكشف حساب قابل للطباعة."
+      ]
+    },
+    {
       "version": "2026.12.24.7",
       "date": "2026-12-24",
       "fr": [

@@ -39,7 +39,7 @@ $total = val('SELECT ' . sql_total() . ' FROM ' . tb('commande_lignes') . ' l WH
 </div>
 <?php if (bl_de((int)$c['id'])): ?><p><a class="btn sec" href="<?= e(url('bon', ['id' => $c['id']])) ?>"><?= e(t('bon_livraison')) ?></a></p><?php endif ?>
 <?php if (in_array($c['statut'], ['validee', 'en_preparation', 'prete'], true) && in_array('preparation', PAGES[$moi['role']], true)): ?><p><a class="btn" href="<?= e(url('preparation', ['id' => $c['id']])) ?>"><?= e(t('preparer')) ?></a></p><?php endif ?>
-<?php $trop = $c['statut'] === 'envoyee' && $moi['role'] !== 'detaillant' ? depassement($c) : 0; if ($trop > 0): ?><p class="flash err"><?= e(t('credit_depasse')) ?> <?= e(montant(decimal2($trop))) ?></p><?php endif ?>
+<?php $trop = $c['statut'] === 'envoyee' && in_array($moi['role'], ['gerant', 'commercial', 'comptable'], true) ? depassement($c) : 0; if ($trop > 0): ?><p class="flash err"><?= e(t('credit_depasse')) ?> <?= e(montant(decimal2($trop))) ?></p><?php endif ?>
 <?php if ($permis): ?>
 <form method="post" class="bloc"><?= csrf_field() ?>
   <?php if ($trop > 0 && in_array('validee', $permis, true)): ?><label><input type="checkbox" name="debloquer" value="1"> <?= e(t('debloquer')) ?></label><?php endif ?>

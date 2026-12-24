@@ -205,6 +205,12 @@ const TEXTES = [
     'cle_nom' => ['Nom de l’application', 'Application name', 'اسم التطبيق'],
     'cle_creer' => ['Créer une clé', 'Create a key', 'إنشاء مفتاح'],
     'revoquer' => ['Révoquer', 'Revoke', 'إلغاء'],
+    'echeancier' => ['Échéancier', 'Due dates', 'جدول الاستحقاقات'],
+    'sans_echeance' => ['Sans échéance', 'No due date', 'دون تاريخ استحقاق'],
+    'reglements_recus' => ['Règlements reçus', 'Payments received', 'الدفعات المستلمة'],
+    'releve' => ['Relevé de compte', 'Account statement', 'كشف الحساب'],
+    'solde_apres' => ['Solde :', 'Balance:', 'الرصيد:'],
+    'clients_en_retard' => ['Clients en retard de paiement', 'Customers with overdue payments', 'زبائن متأخرون في الدفع'],
 ];
 function langue(): string { $l = $_COOKIE['lang'] ?? 'fr'; return in_array($l, ['fr', 'en', 'ar'], true) ? $l : 'fr'; }
 function t(string $k): string { return TEXTES[$k][['fr' => 0, 'en' => 1, 'ar' => 2][langue()]] ?? $k; }

@@ -172,6 +172,12 @@ const captures = process.env.CAPTURES || '';
     await cpt.fill('[name=note]', 'Appel de relance'); await envoyer(cpt, 'input[value=relance] ~ button');
     await aller(d, 'p=compte&id=2'); assert.ok((await texte(d)).includes('Détaillant exemple A') && !(await texte(d)).includes('Appel de relance'), 'le détaillant ne voit que son compte');
     assert.strictEqual((await aller(prp, 'p=comptes')).status(), 403);
+    // Échéancier, journal des règlements, relevé
+    assert.ok((await texte(cpt)).includes('Solde :'), 'solde après chaque ligne');
+    await aller(cpt, 'p=echeancier'); const ech = await texte(cpt);
+    assert.ok(ech.includes('Détaillant exemple A') && ech.includes('20,20') && ech.includes('R-0001') && ech.includes('R-0002'), 'reste à solder et journal');
+    await aller(c, 'p=echeancier'); assert.ok((await texte(c)).includes('R-0001'));
+    assert.strictEqual((await aller(d, 'p=echeancier')).status(), 403);
 
     // Excel : aller-retour sans rien créer
     await aller(g, 'p=echanges');
@@ -293,7 +299,7 @@ const captures = process.env.CAPTURES || '';
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
       [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges'], 'depot'],
       [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],
-      [cpt, ['p=accueil', 'p=commandes', 'p=detaillants', 'p=comptes', 'p=compte&id=1', 'p=recu&id=1'], 'comptable'],
+      [cpt, ['p=accueil', 'p=commandes', 'p=detaillants', 'p=comptes', 'p=echeancier', 'p=compte&id=1', 'p=recu&id=1'], 'comptable'],
       [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=compte', 'p=recu&id=1'], 'detaillant'],
     ];
     for (const lg of ['fr', 'en', 'ar']) for (const theme of ['light', 'dark']) for (const taille of [[390, 844], [1280, 800]])

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.7",
+  "version": "2026.12.24.8",
   "passages": [
     {
       "id": "connexion-1",
@@ -216,6 +216,30 @@
       "langue": "ar",
       "titre": "النسخ الاحتياطية",
       "texte": "يمكن للمسير إنشاء نسخة من بيانات الشركة وتنزيلها واسترجاعها. للاسترجاع يعيد كتابة رمز الشركة.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echeancier-1",
+      "langue": "fr",
+      "titre": "Échéancier et relevé",
+      "texte": "L’échéancier liste les livraisons pas encore soldées, les plus urgentes d’abord. Sur la fiche compte, « Imprimer » donne le relevé avec le solde après chaque ligne.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echeancier-1",
+      "langue": "en",
+      "titre": "Due dates and statement",
+      "texte": "Due dates lists deliveries not yet settled, most urgent first. On the account page, “Print” gives the statement with the balance after each line.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echeancier-1",
+      "langue": "ar",
+      "titre": "الاستحقاقات والكشف",
+      "texte": "يعرض جدول الاستحقاقات التسليمات غير المسددة، الأكثر استعجالا أولا. في صفحة الحساب، «طباعة» تعطي الكشف مع الرصيد بعد كل سطر.",
       "url": "/index.php",
       "audience": "utilisateur"
     }

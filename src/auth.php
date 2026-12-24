@@ -6,11 +6,11 @@ const ROLES = ['gerant', 'depot', 'preparateur', 'commercial', 'comptable'];
 /** Pages permises par rôle (le menu suit la même liste). */
 const PAGES = [
     'editeur'    => ['societes'],
-    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'comptes', 'compte', 'recu', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages', 'sauvegardes', 'voir'],
+    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'echeancier', 'comptes', 'compte', 'recu', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages', 'sauvegardes', 'voir'],
     'depot'      => ['voir', 'accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'echanges'],
     'preparateur' => ['voir', 'accueil', 'preparations', 'preparation', 'bon'],
-    'commercial' => ['voir', 'accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
-    'comptable'  => ['voir', 'accueil', 'commandes', 'commande', 'bon', 'comptes', 'compte', 'recu', 'detaillants'],
+    'commercial' => ['voir', 'accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'echeancier', 'comptes', 'compte', 'recu', 'detaillants'],
+    'comptable'  => ['voir', 'accueil', 'commandes', 'commande', 'bon', 'echeancier', 'comptes', 'compte', 'recu', 'detaillants'],
     'detaillant' => ['voir', 'accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'compte', 'recu'],
 ];
 

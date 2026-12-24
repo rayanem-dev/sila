@@ -15,6 +15,16 @@ function echu(int $det): int {
     $paye = -centimes(val('SELECT COALESCE(SUM(montant),0) FROM ' . tb('ecritures_client') . " WHERE detaillant_id=? AND type<>'livraison'", [$det]));
     return max(0, $du - $paye);
 }
+/** Livraisons pas encore soldées, la plus proche échéance d'abord (les règlements soldent les plus anciennes). */
+function echeances(int $det): array {
+    $paye = -centimes(val('SELECT COALESCE(SUM(montant),0) FROM ' . tb('ecritures_client') . " WHERE detaillant_id=? AND type<>'livraison'", [$det]));
+    $out = [];
+    foreach (rows('SELECT * FROM ' . tb('ecritures_client') . " WHERE detaillant_id=? AND type='livraison' ORDER BY echeance IS NULL, echeance, id", [$det]) as $l) {
+        $m = centimes($l['montant']); $solde = min($m, max(0, $paye)); $paye -= $solde;
+        if ($m > $solde) $out[] = ['commande_id' => (int)$l['commande_id'], 'echeance' => $l['echeance'], 'reste' => $m - $solde];
+    }
+    return $out;
+}
 /** Commandes acceptées mais pas encore livrées (elles comptent dans le plafond). */
 function engage(int $det, int $sauf = 0): int {
     return centimes(val('SELECT COALESCE(' . sql_total() . ',0) FROM ' . tb('commande_lignes') . ' l JOIN ' . tb('commandes') . " c ON c.id=l.commande_id WHERE c.detaillant_id=? AND c.id<>? AND c.statut IN ('validee','en_preparation','prete','expediee')", [$det, $sauf]));
