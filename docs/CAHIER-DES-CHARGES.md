@@ -103,31 +103,45 @@ Règles :
 - Stock disponible = somme des mouvements moins les réservations.
 - Encours = somme des écritures du compte client.
 
-## 7. Échange avec Madar (`jawladev.echange/1`)
+## 7. Échange avec Madar (`jd-echange/1`)
 
-Format adopté par les sessions Sila et Madar ; à confirmer par le propriétaire. **Texte de référence unique** : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`) ; ce qui suit n'en est que le résumé.
+Format confirmé par les sessions Sila et Madar, à confirmer par le propriétaire. Recopié de `rayanem-dev/madar`, `docs/ECHANGE-SILA.md`, commit `98b3568` : toute évolution se fait d'abord là-bas.
 
-### 7.1 Liaison et transport
+### Liaison des comptes
 
-Une clé par paire (client Sila ↔ client Madar), révocable, jamais dans le dépôt. Sans liaison, Sila fonctionne entièrement seule. La procédure de liaison dans les écrans reste à définir.
+Le gérant génère une clé de liaison dans l'une des applications (identifiant de société, secret, adresse) et la colle dans l'autre, qui répond par un appel signé de vérification. Une clé par société liée, révocable, secret affiché une seule fois, jamais dans le dépôt.
 
-`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Cle`, `X-JD-Heure` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nheure\nidem\nsha256hex(corps)"`. Réponses : 200, 401, 409, 422 ; réessai avec le même `id` sur erreur réseau ou 5xx.
+### Transport et signature
 
-### 7.2 Messages
+`POST /api/echange/v1/messages` chez le destinataire, HTTPS, JSON UTF-8.
 
-| Sens | Type | Effet |
+En-têtes : `X-JD-Societe` (identifiant de la clé), `X-JD-Horodatage` (secondes Unix, tolérance 300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = hexadécimal de HMAC-SHA256(secret, `POST\n<chemin>\n<horodatage>\n<idem>\n<sha256 hex du corps>`).
+
+Réponses : `200` accepté ou déjà reçu, `401` signature ou heure, `409` refus motivé (même `id` avec un autre corps, révision ancienne, arrêt déjà parti), `422` message invalide. Erreur réseau ou `5xx` : nouvel essai par file, avec le même `id`, le même `X-JD-Idem` et le même corps ; seuls l'horodatage et la signature sont renouvelés. Refus : `{"erreur":{"code","message"}}`.
+
+### Enveloppe
+
+`format` (`"jd-echange/1"`), `evenement`, `id` (UUID du message), `emis_le` (ISO 8601 UTC), `commande`, `livraison` (messages `livraison.*`). Tous requis. Champ inconnu ignoré ; un ajout facultatif reste en version 1.
+
+| `evenement` | Sens | Effet |
 |---|---|---|
-| Sila → Madar | `commande.validee` | Un arrêt par commande ; renvoyé avec une révision supérieure, il la remplace tant que le chargement n'a pas commencé |
-| Sila → Madar | `commande.annulee` | Retire l'arrêt ; refusé après livraison |
-| Madar → Sila | `livraison.planifiee` | Date prévue |
-| Madar → Sila | `livraison.faite` | Quantités livrées et rendues, encaissement, preuve |
-| Madar → Sila | `livraison.echec` | Motif |
+| `commande.validee` | Sila → Madar | crée un arrêt |
+| `commande.modifiee` | Sila → Madar | remplace si `revision` plus grande et arrêt non parti |
+| `commande.annulee` | Sila → Madar | retire l'arrêt, refus si déjà parti |
+| `livraison.planifiee` | Madar → Sila | facultatif : date et tournée |
+| `livraison.faite` | Madar → Sila | résultat, y compris l'échec |
 
-### 7.3 Données que Sila doit fournir
+### Objets (R = requis)
 
-Enveloppe `format`, `type`, `id`, `emis_le`, `commande`. Commande : `ref` (UUID), `revision`, client (`ref`, `nom`, adresse, téléphone, position), lignes (numéro, article `ref` / `nom` / code-barres, `quantite`, `unite`, `coefficient`, `prix_unitaire`), devise, montant à encaisser. Quantités et montants en chaînes décimales.
+- **commande** : `id` UUID R, `numero` R, `revision` entier R, `client` R, `lignes` R, `devise` R, `montant_a_encaisser` R (chaîne, `"0.00"` si rien), `livraison_souhaitee` (date), `creneau` (`{"de","a"}`), `poids_kg`, `volume_m3`, `note`. Pour `commande.annulee` et `livraison.*` : `id` et `numero` seulement (plus `revision` pour l'annulation).
+- **client** : `id` UUID R, `nom` R, `adresse`, `telephone`, `position` (`{"lat","lng"}`).
+- **ligne** : `id` UUID R, `article` R (`id` UUID R, `designation` R, `reference`, `code_barres`), `quantite` R, `unite` R, `coefficient` R (unités de base par unité), `prix_unitaire` (chaîne décimale ; obligatoire sur chaque ligne si `montant_a_encaisser` > 0, facultatif sinon).
+- **livraison** (`faite`) : `statut` R (`complete`, `partielle`, `echouee`), `faite_le` R, `lignes` R (`id` de la ligne, `quantite_livree`, `quantite_rendue`), `motif` (R si `partielle` ou `echouee`), `encaissement` (`{"montant","mode"}`), `preuve` (`{"signataire","position"}` ; pas d'image en v1).
+- **livraison** (`planifiee`) : `date_prevue` R, `tournee`.
 
-### 7.5 Stock et Jard
+Quantités et montants en chaînes décimales. L'identification de stock suivra le format d'inventaire de Jard.
+
+### Stock et Jard
 
 Le format d'inventaire universel de Jard est en cours de définition. Jard le rédige (`docs/FORMAT-INVENTAIRE.md` de son dépôt) ; `mouvements_stock` visera ce format ; aucun format concurrent n'est figé ici.
 
