@@ -1,6 +1,6 @@
 <?php
 $lg = langue();
-$menu = ['accueil', 'commandes', 'nouvelle', 'preparations', 'stock', 'receptions', 'inventaire', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'societes'];
+$menu = ['accueil', 'commandes', 'nouvelle', 'preparations', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'societes'];
 $v = '?v=' . APP_VERSION;
 ?><!doctype html>
 <html lang="<?= $lg ?>" dir="<?= $lg === 'ar' ? 'rtl' : 'ltr' ?>">

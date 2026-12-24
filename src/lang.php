@@ -143,6 +143,15 @@ const TEXTES = [
     'theorique' => ['Théorique', 'Expected', 'النظري'],
     'compte' => ['Compté', 'Counted', 'المعدود'],
     'inventaire_aide' => ['Saisissez seulement les articles comptés ; l’écart est calculé à l’enregistrement.', 'Enter only the items you counted; the difference is calculated when saving.', 'أدخل المنتجات التي عددتها فقط، ويُحسب الفارق عند الحفظ.'],
+    'echanges' => ['Import / export', 'Import / export', 'استيراد / تصدير'],
+    'exporter' => ['Exporter', 'Export', 'تصدير'],
+    'importer' => ['Importer des articles', 'Import items', 'استيراد المنتجات'],
+    'export_aide' => ['Format universel d’inventaire Jard : articles, dépôt et mouvements. Aucun prix.', 'Jard universal inventory format: items, warehouse and movements. No prices.', 'صيغة الجرد الموحدة Jard: المنتجات والمستودع والحركات. دون أسعار.'],
+    'import_aide' => ['Fichier Jard JSON ou CSV des articles (2 Mo au plus). Les articles existants sont mis à jour ; les prix sont ignorés.', 'Jard JSON or items CSV file (2 MB at most). Existing items are updated; prices are ignored.', 'ملف Jard بصيغة JSON أو CSV للمنتجات (2 ميغا كحد أقصى). تُحدَّث المنتجات الموجودة وتُتجاهل الأسعار.'],
+    'fichier' => ['Fichier', 'File', 'الملف'],
+    'fichier_refuse' => ['Fichier non reconnu ou trop grand.', 'File not recognised or too large.', 'الملف غير معروف أو كبير جدا.'],
+    'import_fait' => ['Import terminé (ajoutés · modifiés · refusés) :', 'Import done (added · updated · rejected):', 'انتهى الاستيراد (المضافة · المعدلة · المرفوضة):'],
+    'depot_nom' => ['Dépôt', 'Warehouse', 'المستودع'],
 ];
 function langue(): string { $l = $_COOKIE['lang'] ?? 'fr'; return in_array($l, ['fr', 'en', 'ar'], true) ? $l : 'fr'; }
 function t(string $k): string { return TEXTES[$k][['fr' => 0, 'en' => 1, 'ar' => 2][langue()]] ?? $k; }

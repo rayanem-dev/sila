@@ -6,8 +6,8 @@ const ROLES = ['gerant', 'depot', 'preparateur', 'commercial', 'comptable'];
 /** Pages permises par rôle (le menu suit la même liste). */
 const PAGES = [
     'editeur'    => ['societes'],
-    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages'],
-    'depot'      => ['accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire'],
+    'gerant'     => ['accueil', 'commandes', 'commande', 'nouvelle', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'detaillant', 'utilisateurs', 'reglages'],
+    'depot'      => ['accueil', 'commandes', 'commande', 'preparations', 'preparation', 'bon', 'stock', 'receptions', 'inventaire', 'echanges'],
     'preparateur' => ['accueil', 'preparations', 'preparation', 'bon'],
     'commercial' => ['accueil', 'commandes', 'commande', 'nouvelle', 'bon', 'detaillants'],
     'comptable'  => ['accueil', 'commandes', 'commande', 'bon', 'detaillants'],

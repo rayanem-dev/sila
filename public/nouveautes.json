@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.3",
+      "date": "2026-12-24",
+      "fr": [
+        "Import des articles et export de l’inventaire au format universel Jard."
+      ],
+      "en": [
+        "Item import and inventory export in the universal Jard format."
+      ],
+      "ar": [
+        "استيراد المنتجات وتصدير الجرد بصيغة Jard الموحدة."
+      ]
+    },
+    {
       "version": "2026.12.24.2",
       "date": "2026-12-24",
       "fr": [

@@ -136,6 +136,23 @@ const captures = process.env.CAPTURES || '';
     await envoyer(prp, 'button[value=expedier]');
     assert.strictEqual((await aller(d, 'p=stock')).status(), 403);
 
+    // Format Jard : l'export redonne le stock, l'import ne prend aucun prix
+    const exp = await (await g.request.get(BASE + 'index.php?p=echanges&export=json')).json();
+    assert.strictEqual(exp.format, 'jard.inventaire'); assert.strictEqual(exp.version, '1.0');
+    assert.ok(!JSON.stringify(exp).includes('"prix'));
+    const art1 = exp.articles.find(a => a.code === 'ART-1').id;
+    const somme = exp.mouvements.filter(m => m.article === art1).reduce((s, m) => s + (m.vers ? 1 : -1) * Number(m.quantite), 0);
+    assert.match(await etat(), new RegExp('En stock ' + String(somme).replace('.', '\\.') + ' ·'), 'stock recalculé depuis l’export');
+    assert.ok(exp.mouvements.every(m => Number(m.quantite) > 0 && (m.de === null) !== (m.vers === null)));
+    const csv = await (await g.request.get(BASE + 'index.php?p=echanges&export=articles')).text();
+    assert.ok(csv.startsWith('\uFEFFid;code;designation_fr'));
+    const importer = async (nom, contenu) => { await aller(g, 'p=echanges'); await g.setInputFiles('[name=fichier]', { name: nom, mimeType: 'text/plain', buffer: Buffer.from(contenu) }); await envoyer(g, 'main form button'); return g.innerText('.flash'); };
+    assert.ok((await importer('a.json', JSON.stringify(exp))).includes('+0 · ~3 · ×0'), 'réimport sans doublon');
+    assert.ok((await importer('a.csv', csv)).includes('+0 · ~3 · ×0'));
+    assert.ok((await importer('b.json', JSON.stringify({ format: 'jard.inventaire', version: '1.0', articles: [{ id: 'art_x', code: 'IMP-1', designation: { fr: '=Article importé' }, unite: 'sac', suivi: 'quantite', actif: true, prix: '50' }] }))).includes('+1 ·'));
+    assert.ok((await (await g.request.get(BASE + 'index.php?p=echanges&export=articles')).text()).includes("'=Article importé"), 'formule neutralisée');
+    assert.ok((await importer('c.json', '{"format":"jard.inventaire","version":"2.0","articles":[]}')).includes('non reconnu'));
+
     // Jeton CSRF absent : refusé
     assert.strictEqual((await g.request.post(BASE + 'index.php?p=reglages', { form: { remise_max: '100' } })).status(), 419);
 
@@ -158,9 +175,9 @@ const captures = process.env.CAPTURES || '';
     const ecrans = [
       [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48)], 'anonyme'],
       [ed, ['p=societes'], 'editeur'],
-      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
+      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
-      [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire'], 'depot'],
+      [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges'], 'depot'],
       [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],
       [cpt, ['p=accueil', 'p=commandes', 'p=detaillants'], 'comptable'],
       [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle'], 'detaillant'],
