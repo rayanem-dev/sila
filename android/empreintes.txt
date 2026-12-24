@@ -1,0 +1,2 @@
+# Empreintes SHA-256 des certificats de signature (PUBLIQUES, pas des secrets), une par ligne : AA:BB:CC:… (32 octets).
+# Ajouter celle de la clé de téléversement et celle de Play App Signing, puis : node dev/gen-assetlinks.js

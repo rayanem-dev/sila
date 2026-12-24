@@ -1,8 +1,8 @@
 # Sila : plan Android (PWA puis TWA)
 
-**Plan seulement, rien n'est construit.** Identifiant de l'application : `com.jawladev.sila`.
+**Configuration prête, aucun APK compilé.** Identifiant de l'application : `com.jawladev.sila`.
 
-Le schéma suit le dossier `android/` de Siraj (§ 6), d'après le compte rendu transmis par JawlaDev : le code lui-même n'a pas été lu depuis cette session.
+Construit d’après le modèle de Pompa (`docs/reference/pompa-android/`) : voir `android/README.md`, qui fait foi pour les noms des secrets (ceux de Pompa). Aucun APK n’a encore été compilé.
 
 ## 1. Principe
 
@@ -34,15 +34,3 @@ Créée une seule fois, sauvegardée par le propriétaire hors du dépôt, puis 
 
 - **A.** Diffusion : Play Store, APK téléchargé depuis le site, ou les deux ? Le Play Store demande un compte développeur au nom du propriétaire et une politique de confidentialité.
 - **B.** Notifications (commande à valider, livraison) : utiles dès la première version Android ?
-
-## 6. Schéma repris de Siraj
-
-| Fichier | Contenu |
-|---|---|
-| `android/twa-manifest.json` | Bubblewrap : `com.jawladev.sila`, hôte `sila.jawladev.com`, mêmes icônes et couleurs que la PWA, notifications désactivées (voir question B), aucun secret |
-| `android/README.md` | Pas à pas pour le propriétaire : compte Play, keystore, secrets GitHub, variable `ANDROID_SHA256` |
-| `.github/workflows/android.yml` | Manuel seulement ; secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` ; échec clair s'ils manquent ; APK et AAB en artefacts pendant 14 jours ; rien n'est publié sur le Play Store ; clé effacée en fin d'exécution |
-| `/.well-known/assetlinks.json` | Servi en `application/json` ; `[]` tant que l'empreinte manque ; rempli au déploiement depuis la variable publique `ANDROID_SHA256`, au format vérifié (refus si invalide) |
-| `.htaccess` | Règle dédiée pour ce fichier |
-| `.gitignore` | Bloque `*.keystore`, `*.jks`, `*.aab`, `*.apk` |
-| Test | Cohérence avec le manifest de la PWA ; aucune clé suivie par git |
