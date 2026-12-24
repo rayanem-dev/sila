@@ -9,9 +9,16 @@
   }
   // Le serveur rend la page : sa langue (cookie) fait foi pour les briques.
   try { localStorage.setItem('sila-lang', lang); } catch (e) { /* stockage indisponible */ }
+  // Libellés de la brique « basdepage » dans la langue choisie.
+  var libelles = {
+    en: { 'nouveautés': 'what’s new', 'Actualiser': 'Refresh', 'Relire les données depuis le serveur': 'Reload data from the server', 'Langue': 'Language', 'Mode clair / sombre': 'Light / dark mode', 'Mode sombre': 'Dark mode', '✓ Tout est à jour': '✓ Up to date' },
+    ar: { 'version': 'الإصدار', 'nouveautés': 'الجديد', 'Actualiser': 'تحديث', 'Relire les données depuis le serveur': 'إعادة تحميل البيانات من الخادم', 'Langue': 'اللغة', 'Mode clair / sombre': 'المظهر الفاتح / الداكن', 'Mode sombre': 'المظهر الداكن', '✓ Tout est à jour': '✓ محدّث' }
+  };
+  var droits = { fr: 'Tous droits réservés', en: 'All rights reserved', ar: 'جميع الحقوق محفوظة' };
   BasDePage.monter({
+    t: function (x) { return (libelles[lang] || {})[x] || x; },
     nom: 'Sila', version: d.version, comparer: { urlSite: 'version.json' },
-    copyright: '© 2026 JawlaDev — Tous droits réservés',
+    copyright: '© 2026 JawlaDev — ' + (droits[lang] || droits.fr),
     copyrightLien: { texte: 'JawlaDev', href: 'https://jawladev.com' },
     actualiser: function () { location.reload(); },
     langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']],

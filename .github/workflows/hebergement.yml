@@ -32,7 +32,7 @@ jobs:
           BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
         run: |
           mkdir -p _site/_prive
-          cp -r public/. _site/
+          cp -r public/. _site/   # le kit, les tests et les documents ne sont pas publiés
           cp -r src views dev _site/_prive/
           printf 'Require all denied\n' > _site/_prive/.htaccess
           php -r '$c = ["db_host"=>getenv("DB_HOST") ?: "localhost","db_name"=>getenv("DB_NAME"),"db_user"=>getenv("DB_USER"),"db_pass"=>getenv("DB_PASS"),"install_key"=>getenv("INSTALL_KEY"),"deploy_token"=>getenv("DEPLOY_TOKEN"),"jawla_admin_key"=>getenv("JAWLA_ADMIN_KEY"),"backup_key"=>getenv("BACKUP_KEY"),"base_url"=>"https://sila.jawladev.com","timezone"=>"Africa/Algiers"]; if (!$c["db_name"] || !$c["db_user"]) { fwrite(STDERR, "Secrets de base de données manquants\n"); exit(1); } file_put_contents("_site/_prive/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'

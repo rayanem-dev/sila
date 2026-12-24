@@ -1,0 +1,166 @@
+{
+ "pitch": {
+  "fr": {
+   "accroche": "Du dépôt au magasin, sans rien ressaisir",
+   "intro": "Sila réunit les commandes des détaillants, le stock du dépôt, les bons de livraison et les comptes clients. En français, en arabe et en anglais, sur ordinateur et téléphone.",
+   "groups": [
+    {
+     "title": "Commandes",
+     "items": [
+      "Le commercial commande chez le détaillant, ou le détaillant commande lui-même par lien ou QR code avec son code",
+      "Chaque détaillant voit ses prix : un tarif par client, remises plafonnées par le gérant",
+      "Le prix reste figé sur la commande"
+     ]
+    },
+    {
+     "title": "Stock du dépôt",
+     "items": [
+      "Réceptions, casse et inventaire : chaque mouvement reste dans l’historique",
+      "Disponible = stock moins quantités réservées aux commandes validées",
+      "Alerte de manque avant la préparation"
+     ]
+    },
+    {
+     "title": "Préparation et livraison",
+     "items": [
+      "Liste à préparer, bon de livraison imprimable",
+      "Livraison confirmée avec le nom du réceptionnaire",
+      "Ce qui n’est pas livré revient au stock"
+     ]
+    },
+    {
+     "title": "Crédit et recouvrement",
+     "items": [
+      "Plafond et délai de paiement par détaillant",
+      "Au-delà du plafond la commande est bloquée ; seul le gérant la débloque",
+      "Règlements avec reçu, échéances, relances ; une erreur se contre-passe"
+     ]
+    },
+    {
+     "title": "Équipe et sécurité",
+     "items": [
+      "Gérant, dépôt, préparateur, commercial, comptable, détaillant : chacun voit ce qui le concerne",
+      "Données de chaque société séparées",
+      "Sauvegarde et restauration de votre espace"
+     ]
+    },
+    {
+     "title": "Vos données restent à vous",
+     "items": [
+      "Export de l’inventaire en Excel, CSV et JSON",
+      "Import des articles depuis un fichier",
+      "Liaison sécurisée avec d’autres applications"
+     ]
+    }
+   ]
+  },
+  "en": {
+   "accroche": "From warehouse to shop, typed only once",
+   "intro": "Sila brings together retailer orders, warehouse stock, delivery notes and customer accounts. In French, Arabic and English, on computer and phone.",
+   "groups": [
+    {
+     "title": "Orders",
+     "items": [
+      "The sales rep orders at the shop, or the retailer orders alone through a link or QR code with a PIN",
+      "Each retailer sees their own prices: a price list per customer, discounts capped by the manager",
+      "The price stays frozen on the order"
+     ]
+    },
+    {
+     "title": "Warehouse stock",
+     "items": [
+      "Receipts, breakage and counts: every movement stays in the history",
+      "Available = stock minus quantities reserved by confirmed orders",
+      "Shortage warning before picking"
+     ]
+    },
+    {
+     "title": "Picking and delivery",
+     "items": [
+      "Picking list and printable delivery note",
+      "Delivery confirmed with the receiver’s name",
+      "Undelivered goods go back to stock"
+     ]
+    },
+    {
+     "title": "Credit and collection",
+     "items": [
+      "Credit limit and payment term per retailer",
+      "Above the limit the order is blocked; only the manager releases it",
+      "Payments with receipt, due dates, reminders; mistakes are reversed, not erased"
+     ]
+    },
+    {
+     "title": "Team and security",
+     "items": [
+      "Manager, warehouse, picker, sales rep, accountant, retailer: each sees what concerns them",
+      "Each company’s data is separated",
+      "Back up and restore your own space"
+     ]
+    },
+    {
+     "title": "Your data stays yours",
+     "items": [
+      "Inventory export to Excel, CSV and JSON",
+      "Item import from a file",
+      "Secure link with other applications"
+     ]
+    }
+   ]
+  },
+  "ar": {
+   "accroche": "من المستودع إلى المحل دون إعادة الإدخال",
+   "intro": "يجمع صلة طلبيات تجار التجزئة ومخزون المستودع ووصولات التسليم وحسابات الزبائن. بالعربية والفرنسية والإنجليزية، على الحاسوب والهاتف.",
+   "groups": [
+    {
+     "title": "الطلبيات",
+     "items": [
+      "يسجل المندوب الطلبية عند التاجر، أو يطلب التاجر بنفسه عبر رابط أو رمز QR مع رقم سري",
+      "لكل تاجر أسعاره: قائمة أسعار لكل زبون وتخفيضات بسقف يحدده المسير",
+      "يبقى السعر ثابتا على الطلبية"
+     ]
+    },
+    {
+     "title": "مخزون المستودع",
+     "items": [
+      "الاستلام والتلف والجرد: كل حركة تبقى في السجل",
+      "المتاح = المخزون ناقص الكميات المحجوزة للطلبيات المؤكدة",
+      "تنبيه بالنقص قبل التحضير"
+     ]
+    },
+    {
+     "title": "التحضير والتسليم",
+     "items": [
+      "قائمة التحضير ووصل تسليم قابل للطباعة",
+      "تأكيد التسليم باسم المستلم",
+      "ما لم يُسلَّم يعود إلى المخزون"
+     ]
+    },
+    {
+     "title": "الدين والتحصيل",
+     "items": [
+      "سقف دين وأجل دفع لكل تاجر",
+      "فوق السقف تُحجب الطلبية ولا يرفع الحجب إلا المسير",
+      "دفعات بوصل، استحقاقات وتذكيرات، والخطأ يُعكس ولا يُمحى"
+     ]
+    },
+    {
+     "title": "الفريق والأمان",
+     "items": [
+      "المسير والمستودع والمحضّر والمندوب والمحاسب والتاجر: كل يرى ما يخصه",
+      "بيانات كل شركة منفصلة",
+      "نسخ احتياطي واسترجاع لمساحتكم"
+     ]
+    },
+    {
+     "title": "بياناتكم ملك لكم",
+     "items": [
+      "تصدير الجرد إلى Excel وCSV وJSON",
+      "استيراد الأصناف من ملف",
+      "ربط آمن مع تطبيقات أخرى"
+     ]
+    }
+   ]
+  }
+ }
+}

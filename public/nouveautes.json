@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.7",
+      "date": "2026-12-24",
+      "fr": [
+        "Pied de page traduit et kit commercial prêt."
+      ],
+      "en": [
+        "Translated footer and sales kit ready."
+      ],
+      "ar": [
+        "تذييل مترجم وملف تجاري جاهز."
+      ]
+    },
+    {
       "version": "2026.12.24.6",
       "date": "2026-12-24",
       "fr": [

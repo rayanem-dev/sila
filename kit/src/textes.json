@@ -1,0 +1,92 @@
+{
+ "adresse": "https://sila.jawladev.com/",
+ "essai": "https://jawladev.com/#sila/essai",
+ "contact": "sila@jawladev.com",
+ "fr": {
+  "accroche": "Du dépôt au magasin, sans rien ressaisir",
+  "intro": "Sila réunit les commandes des détaillants, le stock du dépôt, les bons de livraison et les comptes clients. En français, en arabe et en anglais, sur ordinateur et téléphone.",
+  "themes": [
+   ["commandes", "Commandes", ["Le commercial commande chez le détaillant, ou le détaillant commande lui-même par lien ou QR code avec son code", "Chaque détaillant voit ses prix : un tarif par client, remises plafonnées par le gérant", "Le prix reste figé sur la commande"]],
+   ["stock", "Stock du dépôt", ["Réceptions, casse et inventaire : chaque mouvement reste dans l’historique", "Disponible = stock moins quantités réservées aux commandes validées", "Alerte de manque avant la préparation"]],
+   ["preparations", "Préparation et livraison", ["Liste à préparer, bon de livraison imprimable", "Livraison confirmée avec le nom du réceptionnaire", "Ce qui n’est pas livré revient au stock"]],
+   ["compte", "Crédit et recouvrement", ["Plafond et délai de paiement par détaillant", "Au-delà du plafond la commande est bloquée ; seul le gérant la débloque", "Règlements avec reçu, échéances, relances ; une erreur se contre-passe"]],
+   ["accueil", "Équipe et sécurité", ["Gérant, dépôt, préparateur, commercial, comptable, détaillant : chacun voit ce qui le concerne", "Données de chaque société séparées", "Sauvegarde et restauration de votre espace"]],
+   ["echanges", "Vos données restent à vous", ["Export de l’inventaire en Excel, CSV et JSON", "Import des articles depuis un fichier", "Liaison sécurisée avec d’autres applications"]]
+  ],
+  "etapes": [
+   ["connexion", "Se connecter", "Saisissez le code société, votre identifiant et votre mot de passe. La langue et le thème clair ou sombre se choisissent en bas de page."],
+   ["catalogue", "Catalogue et tarifs", "Ajoutez les articles (référence, désignation, unité), puis créez un ou plusieurs tarifs et saisissez les prix."],
+   ["detaillants", "Détaillants", "Créez chaque détaillant avec son tarif et son commercial. Sur sa fiche, créez le lien d’accès et son code, et fixez son plafond de crédit."],
+   ["commandes", "Commandes", "Prenez la commande depuis « Commander ». Le gérant la valide ou la refuse ; une commande au-delà du plafond demande le déblocage."],
+   ["preparations", "Préparation et livraison", "Le préparateur saisit les quantités préparées : le bon de livraison est créé. À l’expédition le stock diminue, puis la livraison est confirmée."],
+   ["stock", "Stock", "Saisissez les réceptions et la casse. L’inventaire compare la quantité comptée au stock et garde l’écart."],
+   ["compte", "Comptes clients", "La livraison confirmée ajoute au compte du détaillant. Enregistrez chaque règlement et imprimez le reçu."],
+   ["sauvegardes", "Sauvegardes", "Créez et téléchargez une sauvegarde. Pour restaurer, retapez le code société."]
+  ],
+  "eval": "Demandez une évaluation gratuite", "adresse_l": "Application", "manuel": "Manuel d’utilisation", "contact_l": "Contact", "etapes_t": "Pour démarrer", "scan": "Scannez pour voir Sila",
+  "mails": {
+   "premier": ["Sila : les commandes et le crédit de vos détaillants au même endroit", ["Bonjour,", "Sila aide un grossiste à recevoir les commandes de ses détaillants, à préparer et livrer depuis son dépôt, et à suivre ce que chacun lui doit.", "Vous pouvez demander une évaluation gratuite : {essai}", "Cordialement,"]],
+   "direction": ["Maîtriser le crédit accordé aux détaillants", ["Bonjour,", "Avec Sila, chaque détaillant a un plafond et un délai de paiement. Une commande au-delà du plafond est bloquée jusqu’à votre accord, et chaque règlement donne un reçu.", "Présentation et évaluation gratuite : {essai}", "Cordialement,"]],
+   "relance": ["Sila : avez-vous pu regarder ?", ["Bonjour,", "Je me permets de revenir vers vous au sujet de Sila. Si un dépôt de gros fait partie de votre activité, une évaluation gratuite permet de juger sur pièces : {essai}", "Cordialement,"]],
+   "court": ["Sila", ["Bonjour, Sila gère les commandes de vos détaillants, le stock du dépôt et le crédit client. Évaluation gratuite : {essai}"]]
+  }
+ },
+ "en": {
+  "accroche": "From warehouse to shop, typed only once",
+  "intro": "Sila brings together retailer orders, warehouse stock, delivery notes and customer accounts. In French, Arabic and English, on computer and phone.",
+  "themes": [
+   ["commandes", "Orders", ["The sales rep orders at the shop, or the retailer orders alone through a link or QR code with a PIN", "Each retailer sees their own prices: a price list per customer, discounts capped by the manager", "The price stays frozen on the order"]],
+   ["stock", "Warehouse stock", ["Receipts, breakage and counts: every movement stays in the history", "Available = stock minus quantities reserved by confirmed orders", "Shortage warning before picking"]],
+   ["preparations", "Picking and delivery", ["Picking list and printable delivery note", "Delivery confirmed with the receiver’s name", "Undelivered goods go back to stock"]],
+   ["compte", "Credit and collection", ["Credit limit and payment term per retailer", "Above the limit the order is blocked; only the manager releases it", "Payments with receipt, due dates, reminders; mistakes are reversed, not erased"]],
+   ["accueil", "Team and security", ["Manager, warehouse, picker, sales rep, accountant, retailer: each sees what concerns them", "Each company’s data is separated", "Back up and restore your own space"]],
+   ["echanges", "Your data stays yours", ["Inventory export to Excel, CSV and JSON", "Item import from a file", "Secure link with other applications"]]
+  ],
+  "etapes": [
+   ["connexion", "Sign in", "Enter the company code, your username and password. Language and light or dark theme are at the bottom of the page."],
+   ["catalogue", "Catalogue and prices", "Add items (reference, name, unit), then create one or more price lists and enter the prices."],
+   ["detaillants", "Retailers", "Create each retailer with a price list and a sales rep. On their page, create the access link and code, and set the credit limit."],
+   ["commandes", "Orders", "Take the order from “Order”. The manager confirms or refuses it; an order above the limit needs an override."],
+   ["preparations", "Picking and delivery", "The picker enters the picked quantities: the delivery note is created. Stock goes down on dispatch, then delivery is confirmed."],
+   ["stock", "Stock", "Enter receipts and breakage. A count compares what you counted with the stock and keeps the difference."],
+   ["compte", "Customer accounts", "A confirmed delivery is added to the retailer’s account. Record each payment and print the receipt."],
+   ["sauvegardes", "Backups", "Create and download a backup. To restore, type the company code again."]
+  ],
+  "eval": "Ask for a free trial", "adresse_l": "Application", "manuel": "User guide", "contact_l": "Contact", "etapes_t": "Getting started", "scan": "Scan to see Sila",
+  "mails": {
+   "premier": ["Sila: your retailers’ orders and credit in one place", ["Hello,", "Sila helps a wholesaler receive retailer orders, pick and deliver from the warehouse, and follow what each retailer owes.", "You can ask for a free trial: {essai}", "Kind regards,"]],
+   "direction": ["Keeping retailer credit under control", ["Hello,", "With Sila each retailer has a credit limit and a payment term. An order above the limit is blocked until you approve it, and every payment gets a receipt.", "Overview and free trial: {essai}", "Kind regards,"]],
+   "relance": ["Sila: did you have a chance to look?", ["Hello,", "I am following up about Sila. If you run a wholesale warehouse, a free trial lets you judge for yourself: {essai}", "Kind regards,"]],
+   "court": ["Sila", ["Hello, Sila handles your retailers’ orders, warehouse stock and customer credit. Free trial: {essai}"]]
+  }
+ },
+ "ar": {
+  "accroche": "من المستودع إلى المحل دون إعادة الإدخال",
+  "intro": "يجمع صلة طلبيات تجار التجزئة ومخزون المستودع ووصولات التسليم وحسابات الزبائن. بالعربية والفرنسية والإنجليزية، على الحاسوب والهاتف.",
+  "themes": [
+   ["commandes", "الطلبيات", ["يسجل المندوب الطلبية عند التاجر، أو يطلب التاجر بنفسه عبر رابط أو رمز QR مع رقم سري", "لكل تاجر أسعاره: قائمة أسعار لكل زبون وتخفيضات بسقف يحدده المسير", "يبقى السعر ثابتا على الطلبية"]],
+   ["stock", "مخزون المستودع", ["الاستلام والتلف والجرد: كل حركة تبقى في السجل", "المتاح = المخزون ناقص الكميات المحجوزة للطلبيات المؤكدة", "تنبيه بالنقص قبل التحضير"]],
+   ["preparations", "التحضير والتسليم", ["قائمة التحضير ووصل تسليم قابل للطباعة", "تأكيد التسليم باسم المستلم", "ما لم يُسلَّم يعود إلى المخزون"]],
+   ["compte", "الدين والتحصيل", ["سقف دين وأجل دفع لكل تاجر", "فوق السقف تُحجب الطلبية ولا يرفع الحجب إلا المسير", "دفعات بوصل، استحقاقات وتذكيرات، والخطأ يُعكس ولا يُمحى"]],
+   ["accueil", "الفريق والأمان", ["المسير والمستودع والمحضّر والمندوب والمحاسب والتاجر: كل يرى ما يخصه", "بيانات كل شركة منفصلة", "نسخ احتياطي واسترجاع لمساحتكم"]],
+   ["echanges", "بياناتكم ملك لكم", ["تصدير الجرد إلى Excel وCSV وJSON", "استيراد الأصناف من ملف", "ربط آمن مع تطبيقات أخرى"]]
+  ],
+  "etapes": [
+   ["connexion", "تسجيل الدخول", "أدخلوا رمز الشركة واسم المستخدم وكلمة المرور. اختيار اللغة والمظهر الفاتح أو الداكن أسفل الصفحة."],
+   ["catalogue", "الأصناف والأسعار", "أضيفوا الأصناف (المرجع، التسمية، الوحدة) ثم أنشئوا قائمة أسعار أو أكثر وأدخلوا الأسعار."],
+   ["detaillants", "تجار التجزئة", "أنشئوا كل تاجر مع قائمة أسعاره ومندوبه. في بطاقته أنشئوا رابط الدخول ورمزه وحددوا سقف دينه."],
+   ["commandes", "الطلبيات", "سجلوا الطلبية من «اطلب». يؤكدها المسير أو يرفضها، وما فوق السقف يحتاج رفع الحجب."],
+   ["preparations", "التحضير والتسليم", "يدخل المحضّر الكميات المحضّرة فيُنشأ وصل التسليم. ينقص المخزون عند الإرسال ثم يؤكد التسليم."],
+   ["stock", "المخزون", "سجلوا الاستلام والتلف. يقارن الجرد الكمية المعدودة بالمخزون ويحفظ الفارق."],
+   ["compte", "حسابات الزبائن", "التسليم المؤكد يضاف إلى حساب التاجر. سجلوا كل دفعة واطبعوا الوصل."],
+   ["sauvegardes", "النسخ الاحتياطية", "أنشئوا نسخة ونزّلوها. للاسترجاع أعيدوا كتابة رمز الشركة."]
+  ],
+  "eval": "اطلبوا تجربة مجانية", "adresse_l": "التطبيق", "manuel": "دليل الاستعمال", "contact_l": "للتواصل", "etapes_t": "للبدء", "scan": "امسحوا الرمز لرؤية صلة",
+  "mails": {
+   "premier": ["صلة: طلبيات تجاركم وديونهم في مكان واحد", ["السلام عليكم،", "يساعد صلة تاجر الجملة على استقبال طلبيات تجار التجزئة وتحضيرها وتسليمها من مستودعه ومتابعة ما على كل تاجر.", "يمكنكم طلب تجربة مجانية: {essai}", "مع أطيب التحيات،"]],
+   "direction": ["التحكم في الدين الممنوح لتجار التجزئة", ["السلام عليكم،", "مع صلة لكل تاجر سقف دين وأجل دفع. تُحجب الطلبية التي تتجاوز السقف إلى أن توافقوا، ولكل دفعة وصل.", "العرض والتجربة المجانية: {essai}", "مع أطيب التحيات،"]],
+   "relance": ["صلة: هل تمكنتم من الاطلاع؟", ["السلام عليكم،", "أعود إليكم بشأن صلة. إن كان لديكم مستودع جملة فالتجربة المجانية تتيح لكم الحكم بأنفسكم: {essai}", "مع أطيب التحيات،"]],
+   "court": ["صلة", ["السلام عليكم، صلة يدير طلبيات تجاركم ومخزون المستودع وديون الزبائن. تجربة مجانية: {essai}"]]
+  }
+ }
+}
