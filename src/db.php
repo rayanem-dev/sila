@@ -47,6 +47,11 @@ function creer_tables_societe(int $id): void {
         "CREATE TABLE IF NOT EXISTS {$s('receptions')} (id INT AUTO_INCREMENT PRIMARY KEY, depot_id INT NOT NULL DEFAULT 1, fournisseur VARCHAR(120) NOT NULL DEFAULT '', piece VARCHAR(60) NOT NULL DEFAULT '', par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o",
         "CREATE TABLE IF NOT EXISTS {$s('bons_livraison')} (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) NOT NULL UNIQUE, commande_id INT NOT NULL, statut VARCHAR(20) NOT NULL DEFAULT 'prepare', prepare_par INT NOT NULL, prepare_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, expedie_le DATETIME NULL, livre_le DATETIME NULL, receptionnaire VARCHAR(120) NOT NULL DEFAULT '', INDEX (commande_id)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('bl_lignes')} (id INT AUTO_INCREMENT PRIMARY KEY, bl_id INT NOT NULL, commande_ligne_id INT NOT NULL, quantite DECIMAL(12,3) NOT NULL, quantite_livree DECIMAL(12,3) NULL, INDEX (bl_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('credit')} (detaillant_id INT PRIMARY KEY, plafond DECIMAL(12,2) NULL, delai_jours INT NULL) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('reglements')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, montant DECIMAL(12,2) NOT NULL, mode VARCHAR(20) NOT NULL, reference VARCHAR(60) NOT NULL DEFAULT '', contre INT NULL UNIQUE, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('ecritures_client')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, type VARCHAR(20) NOT NULL, montant DECIMAL(12,2) NOT NULL, commande_id INT NULL UNIQUE, reglement_id INT NULL UNIQUE, echeance DATE NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('relances')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, note VARCHAR(200) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('deblocages')} (commande_id INT PRIMARY KEY, depassement DECIMAL(12,2) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o",
     ];
     foreach ($sql as $x) db()->exec($x);
     db()->exec("INSERT IGNORE INTO {$s('depots')} (id, nom) VALUES (1, 'Dépôt')");

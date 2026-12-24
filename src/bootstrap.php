@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Version publiée : identique à public/version.json (contrôlé par tests/parcours.js). */
-const APP_VERSION = '2026.12.24.3';
+const APP_VERSION = '2026.12.24.4';
 
 $cfgFile = getenv('SILA_CONFIG') ?: __DIR__ . '/../config.php';
 $GLOBALS['cfg'] = is_file($cfgFile) ? require $cfgFile : null;

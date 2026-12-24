@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.3",
+  "version": "2026.12.24.4",
   "passages": [
     {
       "id": "connexion-1",
@@ -168,6 +168,30 @@
       "langue": "ar",
       "titre": "التحضير والتسليم",
       "texte": "حضّر الطلبية ثم أرسلها ثم أكد التسليم. ما لم يُسلَّم يعود إلى المخزون.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "credit-1",
+      "langue": "fr",
+      "titre": "Crédit et règlements",
+      "texte": "Le compte du détaillant augmente à la livraison confirmée et diminue à chaque règlement. Au-delà du plafond, seul le gérant peut débloquer la commande. Un règlement erroné se contre-passe.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "credit-1",
+      "langue": "en",
+      "titre": "Credit and payments",
+      "texte": "A retailer’s account goes up on confirmed delivery and down with each payment. Above the limit, only the manager can release the order. A wrong payment is reversed, not deleted.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "credit-1",
+      "langue": "ar",
+      "titre": "الدين والدفعات",
+      "texte": "يزيد حساب التاجر عند تأكيد التسليم وينقص مع كل دفعة. عند تجاوز السقف لا يرفع الحجب إلا المسير. الدفعة الخاطئة تُعكس ولا تُحذف.",
       "url": "/index.php",
       "audience": "utilisateur"
     }

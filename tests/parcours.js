@@ -153,6 +153,26 @@ const captures = process.env.CAPTURES || '';
     assert.ok((await (await g.request.get(BASE + 'index.php?p=echanges&export=articles')).text()).includes("'=Article importé"), 'formule neutralisée');
     assert.ok((await importer('c.json', '{"format":"jard.inventaire","version":"2.0","articles":[]}')).includes('non reconnu'));
 
+    // Crédit : débit à la livraison, plafond bloquant, règlement, contre-passation
+    const cpt = await personne(); await connexion(cpt, 'demo-a', 'cpt', MDP);
+    await aller(cpt, 'p=compte&id=1'); assert.ok((await texte(cpt)).includes('20,20'), 'débit des seules quantités livrées (2 × 10,10)');
+    await aller(g, 'p=detaillant&id=1'); await g.fill('[name=plafond]', '25'); await g.fill('[name=delai]', '0'); await envoyer(g, 'input[name=action][value=credit] ~ button');
+    await aller(c, 'p=nouvelle&d=1'); await c.fill('[name="q[1]"]', '1'); await envoyer(c, 'main form button');
+    const bloquee = new URL(c.url()).searchParams.get('id');
+    assert.ok((await texte(c)).includes('Plafond de crédit dépassé'));
+    await aller(g, 'p=commande&id=' + bloquee); await envoyer(g, 'button[value=validee]');
+    assert.strictEqual(await g.locator('.flash.err').first().isVisible(), true); assert.ok((await texte(g)).includes('À valider'), 'reste bloquée sans déblocage');
+    await g.check('[name=debloquer]'); await envoyer(g, 'button[value=validee]'); assert.ok((await texte(g)).includes('Validée'));
+    await aller(c, 'p=compte&id=1'); await c.fill('[name=montant]', '5,20'); await envoyer(c, 'input[value=regler] ~ button');
+    assert.ok((await texte(c)).includes('5,20'), 'reçu');
+    assert.strictEqual((await aller(c, 'p=compte&id=2'), c.url().includes('p=comptes')), true, 'compte d’un autre commercial refusé');
+    await aller(cpt, 'p=compte&id=1'); assert.ok((await texte(cpt)).includes('15,00'));
+    await envoyer(cpt, 'input[value=contrepasser] ~ button'); assert.ok((await texte(cpt)).includes('20,20'));
+    assert.strictEqual(await cpt.locator('input[value=contrepasser]').count(), 0, 'une seule contre-passation');
+    await cpt.fill('[name=note]', 'Appel de relance'); await envoyer(cpt, 'input[value=relance] ~ button');
+    await aller(d, 'p=compte&id=2'); assert.ok((await texte(d)).includes('Détaillant exemple A') && !(await texte(d)).includes('Appel de relance'), 'le détaillant ne voit que son compte');
+    assert.strictEqual((await aller(prp, 'p=comptes')).status(), 403);
+
     // Jeton CSRF absent : refusé
     assert.strictEqual((await g.request.post(BASE + 'index.php?p=reglages', { form: { remise_max: '100' } })).status(), 419);
 
@@ -170,7 +190,6 @@ const captures = process.env.CAPTURES || '';
     assert.ok(x.url().includes('p=login'), 'blocage après trop d’essais');
 
     // Tous les écrans de tous les profils : 3 langues, 2 thèmes, 390 px et ordinateur
-    const cpt = await personne(); await connexion(cpt, 'demo-a', 'cpt', MDP);
     const anonyme = await personne();
     const ecrans = [
       [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48)], 'anonyme'],
@@ -179,8 +198,8 @@ const captures = process.env.CAPTURES || '';
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
       [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges'], 'depot'],
       [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],
-      [cpt, ['p=accueil', 'p=commandes', 'p=detaillants'], 'comptable'],
-      [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle'], 'detaillant'],
+      [cpt, ['p=accueil', 'p=commandes', 'p=detaillants', 'p=comptes', 'p=compte&id=1', 'p=recu&id=1'], 'comptable'],
+      [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=compte', 'p=recu&id=1'], 'detaillant'],
     ];
     for (const lg of ['fr', 'en', 'ar']) for (const theme of ['light', 'dark']) for (const taille of [[390, 844], [1280, 800]])
       for (const [p, pages, role] of ecrans) {

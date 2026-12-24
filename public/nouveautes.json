@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.4",
+      "date": "2026-12-24",
+      "fr": [
+        "Comptes clients : plafond de crédit, blocage, règlements avec reçu, échéances et relances."
+      ],
+      "en": [
+        "Customer accounts: credit limit, blocking, payments with receipt, due dates and reminders."
+      ],
+      "ar": [
+        "حسابات الزبائن: سقف الدين، الحجب، الدفعات مع الوصل، الاستحقاقات والتذكيرات."
+      ]
+    },
+    {
       "version": "2026.12.24.3",
       "date": "2026-12-24",
       "fr": [

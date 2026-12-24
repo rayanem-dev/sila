@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/stock.php';
 require_once __DIR__ . '/commandes.php';
+require_once __DIR__ . '/credit.php';
 
 function bl_de(int $commande): ?array {
     return row('SELECT * FROM ' . tb('bons_livraison') . " WHERE commande_id=? AND statut<>'annule' ORDER BY id DESC LIMIT 1", [$commande]);
@@ -68,6 +69,7 @@ function confirmer_livraison(int $commande, array $saisie, string $receptionnair
         }
         q('UPDATE ' . tb('bons_livraison') . " SET statut='livre', livre_le=NOW(), receptionnaire=? WHERE id=?", [mb_substr($receptionnaire, 0, 120), $bl['id']]);
         q('UPDATE ' . tb('commandes') . ' SET statut=? WHERE id=?', [$complet ? 'livree' : 'livree_partielle', $commande]);
+        debiter_livraison($commande, (int)$bl['id']);
         return 'enregistre';
     });
 }

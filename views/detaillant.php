@@ -9,6 +9,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         q("UPDATE $T SET jeton=?, code_hash=? WHERE id=?", [bin2hex(random_bytes(24)), password_hash($code, PASSWORD_DEFAULT), $d['id']]);
         flash('code_affiche', 'ok', $code);
+    } elseif ($action === 'credit') {
+        $p = post('plafond') === '' ? null : decimal_in(post('plafond')); $j = post('delai') === '' ? null : post('delai');
+        if ((post('plafond') !== '' && $p === null) || ($j !== null && !preg_match('/^\d{1,3}$/', $j))) flash('champs_invalides', 'err');
+        else { q('REPLACE INTO ' . tb('credit') . ' (detaillant_id, plafond, delai_jours) VALUES (?,?,?)', [$d['id'], $p, $j]); flash('enregistre'); }
     } elseif ($action === 'retirer') { q("UPDATE $T SET jeton=NULL, code_hash=NULL WHERE id=?", [$d['id']]); flash('enregistre'); }
     elseif (post('nom') === '') flash('champs_invalides', 'err');
     else {
@@ -33,6 +37,12 @@ $choix = function (string $nom, array $liste, $courant) { ?>
         $choix('commercial_id', rows('SELECT id, nom FROM ' . tb('utilisateurs') . " WHERE role='commercial' AND actif=1 ORDER BY nom"), $d['commercial_id']); ?>
   <label><input type="checkbox" name="actif" value="1"<?= $d['actif'] ? ' checked' : '' ?>> <?= e(t('actif')) ?></label>
   <button><?= e(t('enregistrer')) ?></button>
+</form>
+<?php $cr = row('SELECT * FROM ' . tb('credit') . ' WHERE detaillant_id=?', [$d['id']]) ?? ['plafond' => null, 'delai_jours' => null]; ?>
+<form method="post" class="bloc grille"><?= csrf_field() ?><input type="hidden" name="action" value="credit">
+  <label><?= e(t('plafond')) ?> (DA)<input name="plafond" inputmode="decimal" value="<?= e($cr['plafond'] ?? '') ?>"></label>
+  <label><?= e(t('delai_jours')) ?><input name="delai" inputmode="numeric" value="<?= e($cr['delai_jours'] ?? '') ?>"></label>
+  <button><?= e(t('enregistrer')) ?></button><p class="discret"><?= e(t('credit_vide')) ?></p>
 </form>
 <div class="bloc"><h2><?= e(t('lien_acces')) ?></h2>
 <?php if ($d['jeton']): ?>

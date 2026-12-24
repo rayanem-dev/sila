@@ -1,6 +1,6 @@
 <?php
 $lg = langue();
-$menu = ['accueil', 'commandes', 'nouvelle', 'preparations', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'societes'];
+$menu = ['accueil', 'commandes', 'nouvelle', 'preparations', 'comptes', 'compte', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'societes'];
 $v = '?v=' . APP_VERSION;
 ?><!doctype html>
 <html lang="<?= $lg ?>" dir="<?= $lg === 'ar' ? 'rtl' : 'ltr' ?>">
@@ -20,7 +20,7 @@ $v = '?v=' . APP_VERSION;
   <form method="post" action="<?= e(url('logout')) ?>"><?= csrf_field() ?><button class="sec"><?= e(t('deconnexion')) ?></button></form>
   <?php endif ?>
 </header>
-<?php if ($moi): ?><nav><?php foreach ($menu as $m) if (in_array($m, PAGES[$moi['role']], true)): ?>
+<?php if ($moi): ?><nav><?php foreach ($menu as $m) if (in_array($m, PAGES[$moi['role']], true) && !($m === 'compte' && $moi['role'] !== 'detaillant')): ?>
   <a href="<?= e(url($m)) ?>"<?= $page === $m ? ' aria-current="page"' : '' ?>><?= e(t($m)) ?></a><?php endif ?></nav><?php endif ?>
 <main>
 <?php foreach ($_SESSION['flash'] ?? [] as [$type, $cle, $extra]): ?><p class="flash <?= e($type) ?>" role="status"><?= e(t($cle)) ?> <?php if ($extra !== ''): ?><strong dir="ltr"><?= e($extra) ?></strong><?php endif ?></p><?php endforeach; unset($_SESSION['flash']) ?>

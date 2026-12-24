@@ -9,10 +9,14 @@ if ($c['statut'] === 'envoyee') $permis = $moi['role'] === 'gerant' ? ['validee'
 elseif (in_array($c['statut'], ['validee', 'en_preparation', 'prete'], true) && $moi['role'] === 'gerant') $permis = ['annulee'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $vers = post('vers');
+    $trop = $vers === 'validee' ? depassement($c) : 0;
+    if ($trop > 0 && post('debloquer') !== '1') { flash('credit_bloque', 'err'); redirect($ici); }
     // Même verrou que la préparation et l'expédition : une commande annulée ne peut pas être réactivée au même instant.
-    $n = in_array($vers, $permis, true) && en_exclusivite(function () use ($c, $vers) {
+    $n = in_array($vers, $permis, true) && en_exclusivite(function () use ($c, $vers, $trop, $moi) {
+        if ($vers === 'validee' && depassement($c) > $trop) return false;   // l'encours a grossi entre-temps
         $ok = q('UPDATE ' . tb('commandes') . ' SET statut=?, motif=?, revision=revision+1 WHERE id=? AND statut=?', [$vers, mb_substr(post('motif'), 0, 200), $c['id'], $c['statut']])->rowCount();
         if ($ok && $vers === 'annulee') q('UPDATE ' . tb('bons_livraison') . " SET statut='annule' WHERE commande_id=?", [$c['id']]);
+        if ($ok && $trop > 0) q('REPLACE INTO ' . tb('deblocages') . ' (commande_id, depassement, par) VALUES (?,?,?)', [$c['id'], decimal2($trop), $moi['id']]);
         return $ok > 0;
     });
     flash($n ? 'enregistre' : 'deja_traitee', $n ? 'ok' : 'err');
@@ -35,8 +39,10 @@ $total = val('SELECT ' . sql_total() . ' FROM ' . tb('commande_lignes') . ' l WH
 </div>
 <?php if (bl_de((int)$c['id'])): ?><p><a class="btn sec" href="<?= e(url('bon', ['id' => $c['id']])) ?>"><?= e(t('bon_livraison')) ?></a></p><?php endif ?>
 <?php if (in_array($c['statut'], ['validee', 'en_preparation', 'prete'], true) && in_array('preparation', PAGES[$moi['role']], true)): ?><p><a class="btn" href="<?= e(url('preparation', ['id' => $c['id']])) ?>"><?= e(t('preparer')) ?></a></p><?php endif ?>
+<?php $trop = $c['statut'] === 'envoyee' && $moi['role'] !== 'detaillant' ? depassement($c) : 0; if ($trop > 0): ?><p class="flash err"><?= e(t('credit_depasse')) ?> <?= e(montant(decimal2($trop))) ?></p><?php endif ?>
 <?php if ($permis): ?>
 <form method="post" class="bloc"><?= csrf_field() ?>
+  <?php if ($trop > 0 && in_array('validee', $permis, true)): ?><label><input type="checkbox" name="debloquer" value="1"> <?= e(t('debloquer')) ?></label><?php endif ?>
   <?php if ($moi['role'] === 'gerant'): ?><label><?= e(t('motif')) ?><input name="motif" maxlength="200"></label><?php endif ?>
   <?php foreach ($permis as $v): ?><button name="vers" value="<?= $v ?>"<?= $v === 'validee' ? '' : ' class="sec"' ?>><?= e(t(['validee' => 'valider', 'refusee' => 'refuser', 'annulee' => 'annuler'][$v])) ?></button> <?php endforeach ?>
 </form>
