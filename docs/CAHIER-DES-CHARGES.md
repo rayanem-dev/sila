@@ -103,7 +103,7 @@ Règles :
 - Stock disponible = somme des mouvements moins les réservations.
 - Encours = somme des écritures du compte client.
 
-## 7. Échange avec Madar (version 0, à confirmer avec la session Madar)
+## 7. Échange avec Madar (`jd-echange/0`, proposé à la session Madar, en attente de sa réponse)
 
 ### 7.1 Liaison
 
@@ -120,7 +120,7 @@ HTTPS, JSON UTF-8. En-têtes proposés : `X-JD-Societe`, `X-JD-Horodatage`, `X-J
 | Sila → Madar | `commande.validee` | Crée un arrêt de tournée |
 | Sila → Madar | `commande.modifiee`, `commande.annulee` | Met à jour ou retire l'arrêt tant qu'il n'est pas parti ; sinon refus motivé |
 | Madar → Sila | `livraison.planifiee` | Affiche la date et la tournée |
-| Madar → Sila | `livraison.effectuee`, `livraison.partielle`, `livraison.echouee` | Quantités livrées, motif, compte client et stock |
+| Madar → Sila | `livraison.faite`, avec `statut` = `complete`, `partielle` ou `echouee` | Quantités livrées par ligne, motif, montant encaissé éventuel, compte client et stock |
 
 En cas de panne, l'émetteur garde le message en file et réessaie ; l'écran de liaison montre les échecs.
 
@@ -148,6 +148,7 @@ En cas de panne, l'émetteur garde le message en file et réessaie ; l'écran de
   },
   "lignes": [
     {
+      "id": "UUID",
       "article": { "id": "UUID", "reference": "ART-001", "designation": "Article exemple", "code_barres": null },
       "quantite": 10,
       "unite": "carton",
@@ -161,7 +162,7 @@ Les prix par ligne ne sont pas transmis : Madar n'a besoin que du montant à enc
 
 ### 7.5 Stock et Jard
 
-Le format d'inventaire universel de Jard est en cours de définition. `mouvements_stock` sera exporté dans ce format quand il sera publié ; aucun format concurrent n'est figé ici.
+Le format d'inventaire universel de Jard est en cours de définition. Jard le rédige (`docs/FORMAT-INVENTAIRE.md` de son dépôt) ; `mouvements_stock` visera ce format ; aucun format concurrent n'est figé ici.
 
 ## 8. Exigences communes
 
