@@ -51,6 +51,14 @@
       "Import des articles depuis un fichier",
       "Liaison sécurisée avec d’autres applications"
      ]
+    },
+    {
+     "title": "Terrain",
+     "items": [
+      "Visites planifiées et comptes rendus : commande, encaissement ou sans suite avec motif",
+      "Position jointe seulement si le commercial appuie",
+      "Objectifs du mois et réassort suggéré"
+     ]
     }
    ]
   },
@@ -105,6 +113,14 @@
       "Item import from a file",
       "Secure link with other applications"
      ]
+    },
+    {
+     "title": "Field work",
+     "items": [
+      "Planned visits and reports: order, collection or no sale with a reason",
+      "Location attached only when the rep asks",
+      "Monthly targets and suggested restock"
+     ]
     }
    ]
   },
@@ -156,8 +172,16 @@
      "title": "بياناتكم ملك لكم",
      "items": [
       "تصدير الجرد إلى Excel وCSV وJSON",
-      "استيراد الأصناف من ملف",
+      "استيراد المنتجات من ملف",
       "ربط آمن مع تطبيقات أخرى"
+     ]
+    },
+    {
+     "title": "الميدان",
+     "items": [
+      "زيارات مبرمجة وتقاريرها: طلبية أو تحصيل أو دون نتيجة مع ذكر السبب",
+      "لا يُرفق الموقع إلا إذا ضغط المندوب على الزر",
+      "أهداف الشهر واقتراح إعادة التموين"
      ]
     }
    ]

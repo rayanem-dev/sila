@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.10",
+      "date": "2026-12-24",
+      "fr": [
+        "Page d’attente hors connexion et textes arabes revus."
+      ],
+      "en": [
+        "Offline page and revised Arabic texts."
+      ],
+      "ar": [
+        "صفحة انتظار عند انقطاع الاتصال ومراجعة النصوص العربية."
+      ]
+    },
+    {
       "version": "2026.12.24.9",
       "date": "2026-12-24",
       "fr": [

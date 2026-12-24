@@ -18,7 +18,7 @@ async function captures(browser, l) {
   await p.goto(BASE + 'index.php?p=login'); await prendre('connexion');
   await p.fill('[name=societe]', 'demo'); await p.fill('[name=identifiant]', 'demo'); await p.fill('[name=mdp]', 'demo');
   await Promise.all([p.waitForNavigation(), p.click('main form button')]);
-  for (const [nom, q] of [['accueil', 'accueil'], ['catalogue', 'catalogue'], ['detaillants', 'detaillants'], ['commandes', 'commandes'], ['preparations', 'preparations'], ['stock', 'stock'], ['compte', 'compte&id=3'], ['echanges', 'echanges']]) {
+  for (const [nom, q] of [['accueil', 'accueil'], ['catalogue', 'catalogue'], ['detaillants', 'detaillants'], ['commandes', 'commandes'], ['visites', 'visites'], ['objectifs', 'objectifs'], ['preparations', 'preparations'], ['stock', 'stock'], ['compte', 'compte&id=3'], ['echanges', 'echanges']]) {
     await p.goto(BASE + 'index.php?p=' + q);
     await prendre(nom);
   }
@@ -67,7 +67,7 @@ async function pdf(browser, html, fichier, pages) {
     const volet = ([c, t, pts]) => `<h3>${esc(t)}</h3><img class="cap" src="${cap(c)}" style="margin-bottom:2mm"><ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
     await pdf(browser, page(l, 'A4 landscape', 'section{width:297mm;height:210mm;display:flex;overflow:hidden;break-after:page;font-size:9pt}section:last-child{break-after:auto}.volet{width:99mm;height:210mm;padding:8mm;overflow:hidden}h3{margin-top:2mm}',
       `<section><div class="volet">${volet(x.themes[3])}${volet(x.themes[4])}</div><div class="volet" style="text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center"><img src="${q}" style="width:45mm"><h3>${x.scan}</h3><p class="ltr">${T.adresse}</p><p>${x.eval}<br><span class="ltr">${T.essai}</span></p><p class="ltr">${T.contact}</p><p>${MARQUE}</p></div><div class="volet bandeau" style="display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center"><img src="${logo}" style="width:32mm;background:#fff;border-radius:5mm;padding:2mm"><h1 style="font-size:28pt">${nom}</h1><h2 style="color:#fff">${esc(x.accroche)}</h2><p>${esc(x.intro)}</p></div></section>`
-      + `<section>${[[x.themes[0]], [x.themes[1], null], [x.themes[2], x.themes[5]]].map(g => `<div class="volet">${g.filter(Boolean).map(volet).join('')}</div>`).join('')}</section>`), path.join(kit, 'docs', `Sila-depliant-A4-2-plis-${l}.pdf`));
+      + `<section>${[[x.themes[0]], [x.themes[1], x.themes[6]], [x.themes[2], x.themes[5]]].map(g => `<div class="volet">${g.filter(Boolean).map(volet).join('')}</div>`).join('')}</section>`), path.join(kit, 'docs', `Sila-depliant-A4-2-plis-${l}.pdf`));
     // E-mails : HTML prêts à envoyer, et message court
     for (const [cle, [objet, paras]] of Object.entries(x.mails)) {
       const corps = paras.map(p => p.replace('{essai}', T.essai));
