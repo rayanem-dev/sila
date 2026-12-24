@@ -1,0 +1,200 @@
+# Sila / صلة : cahier des charges
+
+**Statut : brouillon de cadrage, à confirmer par le propriétaire.** Aucun développement lourd avant son accord.
+Les choix marqués « proposé » ne viennent pas du brief ; les points ouverts sont numérotés au § 10.
+
+## 1. Objet
+
+Gérer un dépôt de gros et la relation durable entre un grossiste et ses détaillants : catalogue et prix par client, commandes, stock, préparation et bons de livraison, suivi des commerciaux, comptes clients, crédit et recouvrement.
+
+Sila se vend seule. L'intégration avec Madar (distribution et tournées) est facultative.
+
+**Contraintes** (détail dans `docs/NOUVELLE-APPLICATION.md`) : PHP / MySQL multisite, FR (source) / EN / AR (RTL), PWA puis TWA Android, `https://sila.jawladev.com/`, aucune clé dans le dépôt, prix et offres saisis par le propriétaire, aucune donnée réelle dans la démo.
+
+## 2. Vocabulaire
+
+| Terme | Sens |
+|---|---|
+| Grossiste | Le client de Sila : une société avec un ou plusieurs dépôts |
+| Détaillant | Le client du grossiste, avec un ou plusieurs points de vente |
+| Commercial | Vendeur de terrain du grossiste |
+| Tarif | Liste de prix attribuée à un ou plusieurs détaillants |
+| Encours | Ce que le détaillant doit à un instant donné |
+
+## 3. Profils et droits (proposé)
+
+| Profil | Fait | Ne voit pas |
+|---|---|---|
+| Gérant | Tout : réglages, utilisateurs, prix, crédit, rapports | |
+| Responsable dépôt | Réception, stock, préparation, bons de livraison, inventaire | Marges, crédit détaillé |
+| Préparateur | Listes de préparation, saisie des quantités préparées | Prix, comptes clients |
+| Commercial | Ses clients, visites, commandes, encaissements, objectifs | Clients des autres, prix d'achat |
+| Comptable / recouvrement | Comptes, règlements, échéances, relances | Modification du catalogue |
+| Détaillant | Son catalogue à ses prix, ses commandes, son solde, ses bons | Tout ce qui concerne les autres |
+| Éditeur (console distincte) | Sociétés et licences | Données métier |
+
+La livraison est faite dans Madar ou, sans Madar, confirmée dans Sila par le responsable dépôt. Un profil « livreur » propre à Sila reste à décider (question 6).
+
+## 4. Parcours principaux
+
+### 4.1 Commande
+
+`brouillon → envoyée → validée → en préparation → prête → expédiée → livrée`
+Sorties possibles : `refusée`, `annulée`, `livrée partiellement`.
+
+1. Saisie par le commercial (sur place) ou par le détaillant (lien personnel ou QR).
+2. Le prix vient du tarif du détaillant et il est **figé** dans la ligne de commande.
+3. Contrôle du crédit et du stock disponible. Dépassement du plafond : commande bloquée en attente du gérant (proposé).
+4. La validation réserve le stock et, si Madar est lié, envoie la commande.
+5. Préparation, puis bon de livraison. La sortie de stock a lieu à l'expédition.
+6. La livraison confirmée (quantités réelles) alimente le compte client.
+
+### 4.2 Stock
+
+Réception fournisseur, réservation, préparation, sortie, retour, casse, inventaire avec écarts. Le stock n'est jamais modifié directement : chaque variation est un **mouvement** daté et signé par son auteur.
+
+### 4.3 Crédit et recouvrement
+
+Plafond et délai de paiement par détaillant, relevé de compte, échéances, encaissement par le commercial avec reçu, relances. Un règlement saisi ne se supprime pas : il se contre-passe.
+
+### 4.4 Terrain
+
+Portefeuille par commercial, plan de visites, compte rendu (commande, encaissement, sans suite et motif), objectifs par période. Position GPS à la visite : proposée en option, sur action du commercial seulement (question 8).
+
+### 4.5 Fidélité
+
+Historique par détaillant et **réassort suggéré**, proposé en première version comme un calcul simple (fréquence et quantités moyennes), modifiable avant envoi.
+
+## 5. Écrans
+
+| Profil | Écrans |
+|---|---|
+| Commun | Connexion (avec lien discret « Essayer gratuitement » vers la vitrine), mot de passe oublié, langue et thème, aide Naïm |
+| Gérant | Tableau de bord, commandes, catalogue, tarifs, détaillants, utilisateurs, objectifs, rapports, réglages, liaison Madar |
+| Dépôt | Réceptions, stock, mouvements, inventaire, préparations, bons de livraison, retours |
+| Commercial (mobile) | Ma journée, mes clients, fiche client, nouvelle commande, encaissement, compte rendu, mes objectifs |
+| Comptable | Comptes clients, règlements, échéancier, relances |
+| Détaillant (mobile) | Catalogue, panier, réassort, mes commandes, mon solde, mes bons |
+| Éditeur | Sociétés, licences, évaluations |
+
+## 6. Modèle de données multisite (proposé)
+
+Isolation : **des tables par société** (préfixe), comme le permet la règle « ses propres tables ou sa base ». À aligner sur ce que font Mahd et Sijil.
+
+**Tables de l'éditeur (communes)** : `societes`, `licences`, `cles_api`, `journal_admin`.
+
+**Tables de chaque société** :
+
+| Domaine | Tables |
+|---|---|
+| Accès | `utilisateurs`, `invitations_detaillant`, `journal` |
+| Catalogue | `categories`, `articles`, `conditionnements`, `tarifs`, `tarif_lignes` |
+| Clients | `detaillants`, `points_vente`, `affectations_commercial` |
+| Commandes | `commandes`, `commande_lignes`, `bons_livraison`, `bl_lignes` |
+| Stock | `depots`, `fournisseurs`, `receptions`, `reception_lignes`, `mouvements_stock`, `inventaires`, `inventaire_lignes` |
+| Crédit | `ecritures_client`, `reglements`, `relances` |
+| Terrain | `visites`, `objectifs` |
+| Échanges | `echanges_sortants`, `echanges_recus`, `correspondances` |
+
+Règles :
+- Chaque objet échangé porte un identifiant stable (UUID) en plus de sa clé interne.
+- Montants en décimal exact, jamais en virgule flottante. Devise réglée par société.
+- Quantités rattachées à un conditionnement (pièce, carton, palette) avec son coefficient.
+- Stock disponible = somme des mouvements moins les réservations.
+- Encours = somme des écritures du compte client.
+
+## 7. Échange avec Madar (version 0, à confirmer avec la session Madar)
+
+### 7.1 Liaison
+
+Le gérant lie les deux comptes depuis les réglages. Une clé secrète **par société liée**, générée à la liaison, jamais dans le dépôt, révocable. Sans liaison, Sila fonctionne entièrement seule.
+
+### 7.2 Transport et signature
+
+HTTPS, JSON UTF-8. En-têtes proposés : `X-JD-Societe`, `X-JD-Horodatage`, `X-JD-Idem`, `X-JD-Signature` = HMAC-SHA256 de `méthode + chemin + horodatage + idem + empreinte du corps`. Rejet au-delà de 5 minutes d'écart. Une même clé `X-JD-Idem` ne produit qu'un seul effet. À rapprocher de `docs/API-ADMIN-APPS.md` de la vitrine pour garder une seule méthode de signature.
+
+### 7.3 Messages
+
+| Sens | Événement | Effet |
+|---|---|---|
+| Sila → Madar | `commande.validee` | Crée un arrêt de tournée |
+| Sila → Madar | `commande.modifiee`, `commande.annulee` | Met à jour ou retire l'arrêt tant qu'il n'est pas parti ; sinon refus motivé |
+| Madar → Sila | `livraison.planifiee` | Affiche la date et la tournée |
+| Madar → Sila | `livraison.effectuee`, `livraison.partielle`, `livraison.echouee` | Quantités livrées, motif, compte client et stock |
+
+En cas de panne, l'émetteur garde le message en file et réessaie ; l'écran de liaison montre les échecs.
+
+### 7.4 Format commun (exemple fictif)
+
+```json
+{
+  "format": "jd-echange/0",
+  "evenement": "commande.validee",
+  "emis_le": "2026-01-15T09:30:00Z",
+  "commande": {
+    "id": "UUID",
+    "numero": "CMD-0001",
+    "revision": 1,
+    "livraison_souhaitee": "2026-01-17",
+    "montant_a_encaisser": null,
+    "devise": "DZD"
+  },
+  "client": {
+    "id": "UUID",
+    "nom": "Détaillant exemple",
+    "telephone": null,
+    "adresse": "Adresse fictive",
+    "position": { "lat": null, "lng": null }
+  },
+  "lignes": [
+    {
+      "article": { "id": "UUID", "reference": "ART-001", "designation": "Article exemple", "code_barres": null },
+      "quantite": 10,
+      "unite": "carton",
+      "coefficient": 12
+    }
+  ]
+}
+```
+
+Les prix par ligne ne sont pas transmis : Madar n'a besoin que du montant à encaisser, s'il y en a un.
+
+### 7.5 Stock et Jard
+
+Le format d'inventaire universel de Jard est en cours de définition. `mouvements_stock` sera exporté dans ce format quand il sera publié ; aucun format concurrent n'est figé ici.
+
+## 8. Exigences communes
+
+- Trois langues sans traduction manquante, RTL, clair / sombre, mobile 390 px.
+- Briques de `rayanem-dev/lib` copiées telles quelles : `basdepage`, `boutoninstaller`, `naim`, `themedynamique`.
+- Aucun chevauchement de boutons flottants, contrôlé par mesure des rectangles.
+- Contrat avec la vitrine : `version.json`, `nouveautes.json`, `naim-kb.json`, `icon-512.png`, en-têtes, route `/jawla-admin/v1/…`, démo fictive remise à zéro chaque nuit.
+- Sauvegardes multisites et sauvegarde avant chaque déploiement.
+- Kit commercial propre à Sila.
+
+## 9. Lotissement proposé
+
+| Lot | Contenu |
+|---|---|
+| 1 | Socle multisite, profils, catalogue et tarifs, détaillants, commandes (commercial et détaillant) |
+| 2 | Stock, réceptions, préparation, bons de livraison |
+| 3 | Comptes clients, crédit, recouvrement |
+| 4 | Terrain, objectifs, réassort suggéré |
+| 5 | Liaison Madar (format à figer dès le lot 1) |
+| 6 | TWA Android, kit commercial, annonce « prête pour la vitrine » |
+
+**Hors périmètre proposé** : comptabilité générale, facturation fiscale, paiement en ligne, mode hors connexion complet, achats fournisseurs au-delà de la réception.
+
+## 10. Questions au propriétaire
+
+1. **Facturation** : Sila s'arrête-t-elle au bon de livraison, ou faut-il des factures (TVA, timbre, numérotation légale) ?
+2. **Hors connexion** : le commercial doit-il pouvoir prendre commande sans réseau dès la première version ?
+3. **Détaillant** : accès par lien / QR avec code, ou compte avec mot de passe ? Peut-il commander chez plusieurs grossistes avec un seul accès ?
+4. **Dépôts** : un seul par société au départ, ou plusieurs ?
+5. **Lots et péremption** : faut-il les suivre (alimentaire, parapharmacie) ?
+6. **Livraison sans Madar** : faut-il un profil livreur dans Sila ?
+7. **Crédit dépassé** : bloquer la commande, ou seulement avertir ?
+8. **GPS** : enregistrer la position du commercial à la visite ?
+9. **Prix** : le commercial peut-il accorder une remise, et jusqu'à quel plafond ?
+10. **Devise et pays** : DZD seul au départ ?
+11. **Priorité** : l'ordre des lots convient-il, et Madar doit-il arriver plus tôt ?
