@@ -1,7 +1,7 @@
 # Sila / صلة : cahier des charges
 
-**Statut : brouillon de cadrage, à confirmer par le propriétaire.** Aucun développement lourd avant son accord.
-Les choix marqués « proposé » ne viennent pas du brief ; les points ouverts sont numérotés au § 10.
+**Statut : cadrage.** Les 12 points du § 10 sont décidés par le propriétaire ; le reste est à confirmer. Aucun développement lourd avant son accord.
+Les choix marqués « proposé » ne viennent pas du brief ; les décisions sont numérotées au § 10.
 
 ## 1. Objet
 
@@ -33,7 +33,7 @@ Sila se vend seule. L'intégration avec Madar (distribution et tournées) est fa
 | Détaillant | Son catalogue à ses prix, ses commandes, son solde, ses bons | Tout ce qui concerne les autres |
 | Éditeur (console distincte) | Sociétés et licences | Données métier |
 
-La livraison est faite dans Madar ou, sans Madar, confirmée dans Sila par le responsable dépôt. Un profil « livreur » propre à Sila reste à décider (question 6).
+La livraison est faite dans Madar ou, sans Madar, confirmée dans Sila par le responsable dépôt. Pas de profil « livreur » dans Sila (décision 6).
 
 ## 4. Parcours principaux
 
@@ -42,9 +42,9 @@ La livraison est faite dans Madar ou, sans Madar, confirmée dans Sila par le re
 `brouillon → envoyée → validée → en préparation → prête → expédiée → livrée`
 Sorties possibles : `refusée`, `annulée`, `livrée partiellement`.
 
-1. Saisie par le commercial (sur place) ou par le détaillant (lien personnel ou QR).
-2. Le prix vient du tarif du détaillant et il est **figé** dans la ligne de commande.
-3. Contrôle du crédit et du stock disponible. Dépassement du plafond : commande bloquée en attente du gérant (proposé).
+1. Saisie par le commercial (sur place) ou par le détaillant (lien ou QR avec code, un accès par grossiste).
+2. Le prix vient du tarif du détaillant et il est **figé** dans la ligne de commande. Le commercial peut accorder une remise, dans le plafond réglé par le gérant.
+3. Contrôle du crédit et du stock disponible. Dépassement du plafond : commande bloquée jusqu'au déblocage par le gérant.
 4. La validation réserve le stock et, si Madar est lié, envoie la commande.
 5. Préparation, puis bon de livraison. La sortie de stock a lieu à l'expédition.
 6. La livraison confirmée (quantités réelles) alimente le compte client.
@@ -59,7 +59,7 @@ Plafond et délai de paiement par détaillant, relevé de compte, échéances, e
 
 ### 4.4 Terrain
 
-Portefeuille par commercial, plan de visites, compte rendu (commande, encaissement, sans suite et motif), objectifs par période. Position GPS à la visite : proposée en option, sur action du commercial seulement (question 8).
+Portefeuille par commercial, plan de visites, compte rendu (commande, encaissement, sans suite et motif), objectifs par période. Position GPS à la visite : en option, seulement quand le commercial appuie.
 
 ### 4.5 Fidélité
 
@@ -163,7 +163,7 @@ Le format d'inventaire universel de Jard est en cours de définition. Jard le r�
 - Sauvegardes multisites et sauvegarde avant chaque déploiement.
 - Kit commercial propre à Sila.
 
-## 9. Lotissement proposé
+## 9. Lotissement
 
 | Lot | Contenu |
 |---|---|
@@ -176,17 +176,19 @@ Le format d'inventaire universel de Jard est en cours de définition. Jard le r�
 
 **Hors périmètre proposé** : comptabilité générale, facturation fiscale, paiement en ligne, mode hors connexion complet, achats fournisseurs au-delà de la réception.
 
-## 10. Questions au propriétaire
+## 10. Décisions du propriétaire (conseils acceptés le 24/12/2026)
 
-1. **Facturation** : Sila s'arrête-t-elle au bon de livraison, ou faut-il des factures (TVA, timbre, numérotation légale) ?
-2. **Hors connexion** : le commercial doit-il pouvoir prendre commande sans réseau dès la première version ?
-3. **Détaillant** : accès par lien / QR avec code, ou compte avec mot de passe ? Peut-il commander chez plusieurs grossistes avec un seul accès ?
-4. **Dépôts** : un seul par société au départ, ou plusieurs ?
-5. **Lots et péremption** : faut-il les suivre (alimentaire, parapharmacie) ?
-6. **Livraison sans Madar** : faut-il un profil livreur dans Sila ?
-7. **Crédit dépassé** : bloquer la commande, ou seulement avertir ?
-8. **GPS** : enregistrer la position du commercial à la visite ?
-9. **Prix** : le commercial peut-il accorder une remise, et jusqu'à quel plafond ?
-10. **Devise et pays** : DZD seul au départ ?
-11. **Priorité** : l'ordre des lots convient-il, et Madar doit-il arriver plus tôt ?
-12. **Créance avec Madar** : quand les deux applications sont liées, qui tient le compte client ? Proposition : Sila, Madar remontant seulement l'encaissement.
+1. **Facturation** : bon de livraison au départ ; factures plus tard.
+2. **Hors connexion** : pas de prise de commande sans réseau dans la première version.
+3. **Détaillant** : lien / QR avec code ; un accès par grossiste.
+4. **Dépôts** : un seul à l'écran, base prête pour plusieurs.
+5. **Lots et péremption** : plus tard, sauf si les métiers visés (alimentaire, parapharmacie) l'exigent dès le départ.
+6. **Livraison sans Madar** : pas de profil livreur ; le responsable dépôt confirme.
+7. **Crédit dépassé** : commande bloquée, déblocage possible par le gérant.
+8. **GPS** : en option, seulement quand le commercial appuie.
+9. **Remises** : permises au commercial, avec un plafond réglé par le gérant.
+10. **Devise** : DZD seul au départ.
+11. **Ordre des lots** : celui du § 9 (commandes, stock, crédit, terrain, Madar, Android).
+12. **Créance avec Madar** : Sila tient le compte client ; Madar remonte seulement l'encaissement.
+
+**Encore ouverts** : confirmation du format d'échange (§ 7), questions Android A et B (`docs/ANDROID.md`), feu vert pour développer le lot 1.
