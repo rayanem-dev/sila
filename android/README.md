@@ -1,6 +1,6 @@
 # Sila pour Android (TWA)
 
-L'application Android n'est que l'habillage du site https://sila.jawladev.com/ (Bubblewrap). Paquet : `com.jawladev.sila`. Connexion Internet nécessaire. Modèle : Pompa (`docs/reference/pompa-android/`). **Aucun APK de Sila n'a encore été compilé** : le site doit d'abord être en ligne.
+L'application Android n'est que l'habillage du site https://sila.jawladev.com/ (Bubblewrap). Paquet : `com.jawladev.sila`. Connexion Internet nécessaire. Modèle : Pompa (`docs/reference/pompa-android/`). La configuration a été essayée le 24/12 (compilation avec une clé jetable, non conservée) ; **aucun APK diffusable n'existe** : le site doit d'abord être en ligne et la clé créée par le propriétaire.
 
 ## À faire par le propriétaire
 1. Créer le compte développeur Google Play.

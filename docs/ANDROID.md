@@ -1,8 +1,8 @@
 # Sila : plan Android (PWA puis TWA)
 
-**Configuration prête, aucun APK compilé.** Identifiant de l'application : `com.jawladev.sila`.
+**Configuration essayée (compilation avec une clé jetable le 24/12), aucun APK diffusable.** Identifiant de l'application : `com.jawladev.sila`.
 
-Construit d’après le modèle de Pompa (`docs/reference/pompa-android/`) : voir `android/README.md`, qui fait foi pour les noms des secrets (ceux de Pompa). Aucun APK n’a encore été compilé.
+Construit d’après le modèle de Pompa (`docs/reference/pompa-android/`) : voir `android/README.md`, qui fait foi pour les noms des secrets (ceux de Pompa). 
 
 ## 1. Principe
 

@@ -16,7 +16,7 @@ Kit commercial : dossier `kit/` (voir `kit/LISEZMOI.md`).
 
 Lot 4 : visites et comptes rendus, position en option (seulement sur un geste), objectifs mensuels, réassort suggéré.
 
-Pas encore fait : liaison Madar (lot 5).
+Pas encore fait : liaison Madar (lot 5). Publication : voir `docs/PUBLICATION.md`. Essai sur téléphone émulé : `node tests/pwa.js` sur un site local installé.
 
 ## Installer
 
