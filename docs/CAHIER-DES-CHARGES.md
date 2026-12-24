@@ -103,62 +103,39 @@ Règles :
 - Stock disponible = somme des mouvements moins les réservations.
 - Encours = somme des écritures du compte client.
 
-## 7. Échange avec Madar (`jd-echange/0`, proposé à la session Madar, en attente de sa réponse)
+## 7. Échange avec Madar (`jawladev.echange/1`)
 
-### 7.1 Liaison
+Format proposé par la session Madar et repris par Sila ; à confirmer par le propriétaire. Référence complète : `rayanem-dev/madar`, `docs/ECHANGE-SILA.md` (branche `claude/peaceful-brown-w1oavo`).
 
-Le gérant lie les deux comptes depuis les réglages. Une clé secrète **par société liée**, générée à la liaison, jamais dans le dépôt, révocable. Sans liaison, Sila fonctionne entièrement seule.
+### 7.1 Liaison et transport
 
-### 7.2 Transport et signature
+Le gérant lie les deux comptes depuis les réglages : une clé par paire, jamais dans le dépôt, révocable. Sans liaison, Sila fonctionne entièrement seule.
 
-HTTPS, JSON UTF-8. En-têtes proposés : `X-JD-Societe`, `X-JD-Horodatage`, `X-JD-Idem`, `X-JD-Signature` = HMAC-SHA256 de `méthode + chemin + horodatage + idem + empreinte du corps`. Rejet au-delà de 5 minutes d'écart. Une même clé `X-JD-Idem` ne produit qu'un seul effet. À rapprocher de `docs/API-ADMIN-APPS.md` de la vitrine pour garder une seule méthode de signature.
+`POST /api/echange/v1/messages` chez le destinataire, JSON UTF-8. En-têtes : `X-JD-Cle`, `X-JD-Heure` (secondes Unix, ±300), `X-JD-Idem` (égal à `id`), `X-JD-Signature` = HMAC-SHA256 en hexadécimal de `"POST\nchemin\nheure\nidem\nsha256hex(corps)"`.
 
-### 7.3 Messages
+Réponses : 200 accepté ou déjà reçu, 401, 409 (même `id` avec un corps différent, ou trop tard), 422. En cas de panne, le message reste en file et il est renvoyé.
 
-| Sens | Événement | Effet |
+### 7.2 Messages
+
+| Sens | Type | Effet |
 |---|---|---|
-| Sila → Madar | `commande.validee` | Crée un arrêt de tournée |
-| Sila → Madar | `commande.modifiee`, `commande.annulee` | Met à jour ou retire l'arrêt tant qu'il n'est pas parti ; sinon refus motivé |
-| Madar → Sila | `livraison.planifiee` | Affiche la date et la tournée |
-| Madar → Sila | `livraison.faite`, avec `statut` = `complete`, `partielle` ou `echouee` | Quantités livrées par ligne, motif, montant encaissé éventuel, compte client et stock |
+| Sila → Madar | `commande.validee` | Crée un arrêt ; renvoyé, il remplace la commande tant que le chargement n'a pas commencé |
+| Sila → Madar | `commande.annulee` | Retire l'arrêt, sauf s'il est trop tard |
+| Madar → Sila | `livraison.planifiee` | Date prévue |
+| Madar → Sila | `livraison.faite` | Quantités livrées et rendues, encaissement, preuve |
+| Madar → Sila | `livraison.echec` | Motif |
 
-En cas de panne, l'émetteur garde le message en file et réessaie ; l'écran de liaison montre les échecs.
+### 7.3 Objets
 
-### 7.4 Format commun (exemple fictif)
+- Enveloppe : `format`, `type`, `id` (UUID), `emis_le`, `commande{}`, et `livraison{}` pour les messages `livraison.*`.
+- `commande` : `ref`, `date_souhaitee`, `client{ref, nom, adresse, tel, gps{lat, lon}}`, `lignes[{ligne, article{ref, code_barres, nom}, quantite, unite, prix_unitaire}]`, `devise`, `a_encaisser`, `montant_a_encaisser`, `note`. Pour l'annulation et la livraison, seul `ref` est requis.
+- `livraison` : `ref`, `date_prevue`, `faite_le`, `statut` (`planifiee`, `livree`, `partielle`, `echec`), `motif`, `lignes[{ligne, quantite_livree, quantite_rendue}]`, `encaissement{montant, mode}`, `preuve{signataire, heure, gps}`.
+- Quantités et montants en chaînes décimales ; champ inconnu ignoré ; un ajout facultatif reste en v1.
 
-```json
-{
-  "format": "jd-echange/0",
-  "evenement": "commande.validee",
-  "emis_le": "2026-01-15T09:30:00Z",
-  "commande": {
-    "id": "UUID",
-    "numero": "CMD-0001",
-    "revision": 1,
-    "livraison_souhaitee": "2026-01-17",
-    "montant_a_encaisser": null,
-    "devise": "DZD"
-  },
-  "client": {
-    "id": "UUID",
-    "nom": "Détaillant exemple",
-    "telephone": null,
-    "adresse": "Adresse fictive",
-    "position": { "lat": null, "lng": null }
-  },
-  "lignes": [
-    {
-      "id": "UUID",
-      "article": { "id": "UUID", "reference": "ART-001", "designation": "Article exemple", "code_barres": null },
-      "quantite": 10,
-      "unite": "carton",
-      "coefficient": 12
-    }
-  ]
-}
-```
+### 7.4 Ajouts demandés par Sila (en attente de Madar)
 
-Les prix par ligne ne sont pas transmis : Madar n'a besoin que du montant à encaisser, s'il y en a un.
+- `commande.revision` : entier croissant, pour qu'un réessai tardif n'écrase pas une version plus récente.
+- `lignes[].coefficient` : pièces par unité (carton de 12), pour le rapprochement du stock.
 
 ### 7.5 Stock et Jard
 
@@ -199,3 +176,4 @@ Le format d'inventaire universel de Jard est en cours de définition. Jard le r�
 9. **Prix** : le commercial peut-il accorder une remise, et jusqu'à quel plafond ?
 10. **Devise et pays** : DZD seul au départ ?
 11. **Priorité** : l'ordre des lots convient-il, et Madar doit-il arriver plus tôt ?
+12. **Créance avec Madar** : quand les deux applications sont liées, qui tient le compte client ? Proposition : Sila, Madar remontant seulement l'encaissement.
