@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.8",
+  "version": "2026.12.24.9",
   "passages": [
     {
       "id": "connexion-1",
@@ -240,6 +240,54 @@
       "langue": "ar",
       "titre": "الاستحقاقات والكشف",
       "texte": "يعرض جدول الاستحقاقات التسليمات غير المسددة، الأكثر استعجالا أولا. في صفحة الحساب، «طباعة» تعطي الكشف مع الرصيد بعد كل سطر.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "visites-1",
+      "langue": "fr",
+      "titre": "Visites et objectifs",
+      "texte": "Le commercial planifie ses visites et rend compte du résultat. La position n’est jointe que s’il appuie sur le bouton. Le gérant fixe les objectifs du mois.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "visites-1",
+      "langue": "en",
+      "titre": "Visits and targets",
+      "texte": "The sales rep plans visits and reports the outcome. Location is attached only when the button is pressed. The manager sets monthly targets.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "visites-1",
+      "langue": "ar",
+      "titre": "الزيارات والأهداف",
+      "texte": "يبرمج المندوب زياراته ويسجل نتيجتها. لا يُرفق الموقع إلا بالضغط على الزر. يحدد المسير أهداف الشهر.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "reassort-1",
+      "langue": "fr",
+      "titre": "Réassort suggéré",
+      "texte": "À la nouvelle commande, « Réassort suggéré » préremplit les quantités d’après les dernières commandes ; rien n’est envoyé sans votre accord.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "reassort-1",
+      "langue": "en",
+      "titre": "Suggested restock",
+      "texte": "On a new order, “Suggested restock” pre-fills quantities from recent orders; nothing is sent without your approval.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "reassort-1",
+      "langue": "ar",
+      "titre": "اقتراح إعادة التموين",
+      "texte": "في الطلبية الجديدة، «اقتراح إعادة التموين» يملأ الكميات حسب الطلبيات السابقة؛ لا يُرسل شيء دون موافقتكم.",
       "url": "/index.php",
       "audience": "utilisateur"
     }

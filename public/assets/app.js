@@ -28,6 +28,19 @@
   Naim.monter({ app: 'sila', nomApp: 'Sila' });
   ThemeDynamique.monter({ langue: lang, mode: d.travail ? 'travail' : 'accueil', entete: '#barre' });
 
+  // Position à la visite : demandée seulement quand le commercial appuie.
+  document.querySelectorAll('[data-position]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.closest('form');
+      var non = function () { b.textContent = b.dataset.non; };
+      if (!navigator.geolocation) return non();
+      navigator.geolocation.getCurrentPosition(function (p) {
+        f.elements.lat.value = p.coords.latitude; f.elements.lng.value = p.coords.longitude; f.elements.precision.value = Math.round(p.coords.accuracy);
+        b.textContent = b.dataset.ok;
+      }, non, { enableHighAccuracy: true, timeout: 15000 });
+    });
+  });
+
   var imp = document.getElementById('imprimer');
   if (imp) imp.addEventListener('click', function () { window.print(); });
 

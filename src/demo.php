@@ -50,5 +50,8 @@ function demo_refaire(): void {
     q('INSERT INTO ' . $t('ecritures_client') . " (detaillant_id, type, montant, commande_id, echeance) VALUES (3, 'livraison', 2600, 3, CURDATE() + INTERVAL 15 DAY)");
     q('INSERT INTO ' . $t('reglements') . " (id, detaillant_id, montant, mode, par) VALUES (1, 3, 1000, 'especes', 2)");
     q('INSERT INTO ' . $t('ecritures_client') . " (detaillant_id, type, montant, reglement_id) VALUES (3, 'reglement', -1000, 1)");
+    q('INSERT INTO ' . $t('visites') . " (detaillant_id, commercial_id, prevue, faite_le, resultat) VALUES (3, 2, CURDATE(), NOW(), 'encaissement')");
+    q('INSERT INTO ' . $t('visites') . ' (detaillant_id, commercial_id, prevue) VALUES (1, 2, CURDATE()), (2, 2, CURDATE())');
+    q('INSERT INTO ' . $t('objectifs') . ' (commercial_id, mois, visites, commandes) VALUES (2, ?, 20, 10)', [date('Y-m')]);
     db()->commit();
 }

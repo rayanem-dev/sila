@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.24.9",
+      "date": "2026-12-24",
+      "fr": [
+        "Terrain : visites et comptes rendus, position en option, objectifs et réassort suggéré."
+      ],
+      "en": [
+        "Field work: visits and reports, optional location, targets and suggested restock."
+      ],
+      "ar": [
+        "الميدان: الزيارات وتقاريرها، الموقع اختياري، الأهداف واقتراح إعادة التموين."
+      ]
+    },
+    {
       "version": "2026.12.24.8",
       "date": "2026-12-24",
       "fr": [

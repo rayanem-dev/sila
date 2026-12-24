@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../src/commandes.php';
+require_once __DIR__ . '/../src/terrain.php';
 $d = detaillant_permis($moi, (int)(post('d') ?: get('d')));
 if ($d && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $r = enregistrer_commande($moi, $d, (array)($_POST['q'] ?? []), (array)($_POST['r'] ?? []), post('date'), post('note'));
@@ -7,6 +7,8 @@ if ($d && $_SERVER['REQUEST_METHOD'] === 'POST') {
     flash($r, 'err'); $_SESSION['saisie'] = $_POST; redirect(url('nouvelle', ['d' => $d['id']]));
 }
 $s = $_SESSION['saisie'] ?? []; unset($_SESSION['saisie']);
+$propose = $d ? reassort((int)$d['id']) : [];
+if (get('reassort') === '1' && !$s) $s = ['q' => $propose];
 ?>
 <h1><?= e(t('nouvelle')) ?></h1>
 <?php if (!$d):
@@ -19,6 +21,8 @@ $s = $_SESSION['saisie'] ?? []; unset($_SESSION['saisie']);
   <?php endif ?>
 <?php else: $arts = articles_tarifes($d); $remise = $moi['role'] !== 'detaillant' && ($moi['role'] === 'gerant' || (float)$moi['remise_max'] > 0); ?>
   <p><?= e($d['nom']) ?></p>
+  <?php if ($propose && get('reassort') !== '1'): ?><p><a class="btn sec" href="<?= e(url('nouvelle', ['d' => $d['id'], 'reassort' => '1'])) ?>"><?= e(t('reassort')) ?></a></p>
+  <?php elseif (get('reassort') === '1'): ?><p class="discret"><?= e(t('reassort_aide')) ?></p><?php endif ?>
   <?php if (!$arts): ?><p class="flash err"><?= e(t('sans_tarif')) ?></p><?php else: ?>
   <form method="post" action="<?= e(url('nouvelle')) ?>"><?= csrf_field() ?><input type="hidden" name="d" value="<?= (int)$d['id'] ?>">
     <div class="bloc"><?php foreach ($arts as $id => $a): ?>

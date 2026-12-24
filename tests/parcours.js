@@ -179,6 +179,25 @@ const captures = process.env.CAPTURES || '';
     await aller(c, 'p=echeancier'); assert.ok((await texte(c)).includes('R-0001'));
     assert.strictEqual((await aller(d, 'p=echeancier')).status(), 403);
 
+    // Terrain : visite, position sur geste seulement, objectifs, réassort
+    const aujourdhui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Algiers' });
+    await aller(c, 'p=visites'); await envoyer(c, 'input[value=planifier] ~ button');
+    await envoyer(c, 'button:text("Enregistrer")');   // résultat « commande », sans position
+    await aller(c, 'p=visites'); assert.ok((await texte(c)).includes('Commande prise') && !(await c.locator('.carte-visites').count()), 'aucune position sans geste');
+    await envoyer(c, 'input[value=planifier] ~ button');
+    await c.context().grantPermissions(['geolocation']); await c.context().setGeolocation({ latitude: 36.75, longitude: 3.05, accuracy: 12 });
+    await c.selectOption('[name=resultat]', 'sans_suite'); await envoyer(c, 'button:text("Enregistrer")'); assert.strictEqual(await c.locator('.flash.err').count(), 1, 'motif obligatoire');
+    await c.selectOption('[name=resultat]', 'sans_suite'); await c.fill('[name=motif]', 'Magasin fermé'); await c.click('[data-position]');
+    await c.waitForFunction(() => document.querySelector('[data-position]').textContent.includes('✓')); await envoyer(c, 'button:text("Enregistrer")');
+    assert.ok((await texte(c)).includes('Magasin fermé')); assert.strictEqual(await c.locator('.carte-visites circle').count(), 1);
+    await aller(g, 'p=visites&jour=' + aujourdhui); assert.ok((await texte(g)).includes('Magasin fermé'), 'le gérant voit les comptes rendus');
+    await aller(g, 'p=objectifs'); await g.fill('[name=visites] >> nth=0', '10'); await envoyer(g, 'button:text("Enregistrer les objectifs") >> nth=0');
+    await aller(c, 'p=objectifs'); assert.ok((await texte(c)).includes('2 / 10'), 'réalisé / objectif');
+    assert.strictEqual(await c.locator('button:text("Enregistrer les objectifs")').count(), 0);
+    assert.strictEqual((await aller(cpt, 'p=visites')).status(), 403);
+    await aller(c, 'p=nouvelle&d=1'); await envoyer(c, 'a:text("Réassort suggéré")');
+    assert.ok((await c.locator('main input[name^="q["]').evaluateAll(l => l.filter(i => i.value !== '').length)) > 0, 'quantités préremplies');
+
     // Excel : aller-retour sans rien créer
     await aller(g, 'p=echanges');
     const [xl] = await Promise.all([g.waitForEvent('download'), g.click('a:text("Excel")')]);
@@ -295,7 +314,8 @@ const captures = process.env.CAPTURES || '';
       [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48), 'p=invitation&j=' + 'a'.repeat(48)], 'anonyme'],
       [v, ['p=accueil', 'p=commandes', 'p=comptes', 'p=stock', 'p=sauvegardes'], 'demo'],
       [ed, ['p=societes'], 'editeur'],
-      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages', 'p=sauvegardes'], 'gerant'],
+      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages', 'p=sauvegardes', 'p=visites', 'p=objectifs'], 'gerant'],
+      [c, ['p=accueil', 'p=visites', 'p=objectifs', 'p=nouvelle&d=1&reassort=1'], 'commercial'],
       [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
       [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1', 'p=preparations', 'p=bon&id=3', 'p=stock', 'p=receptions', 'p=inventaire', 'p=echanges'], 'depot'],
       [prp, ['p=accueil', 'p=preparations', 'p=preparation&id=2', 'p=bon&id=1'], 'preparateur'],

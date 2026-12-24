@@ -1,6 +1,6 @@
 <?php
 $lg = langue();
-$menu = ['accueil', 'commandes', 'nouvelle', 'preparations', 'comptes', 'echeancier', 'compte', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'sauvegardes', 'societes'];
+$menu = ['accueil', 'commandes', 'nouvelle', 'visites', 'objectifs', 'preparations', 'comptes', 'echeancier', 'compte', 'stock', 'receptions', 'inventaire', 'echanges', 'catalogue', 'tarifs', 'detaillants', 'utilisateurs', 'reglages', 'sauvegardes', 'societes'];
 $v = '?v=' . APP_VERSION;
 ?><!doctype html>
 <html lang="<?= $lg ?>" dir="<?= $lg === 'ar' ? 'rtl' : 'ltr' ?>">

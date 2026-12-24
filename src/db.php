@@ -25,7 +25,7 @@ function tb(string $nom, ?int $societe = null): string {
 }
 
 /** Toutes les tables d'une société (sauvegardes et remise à zéro de la démonstration). */
-const TABLES_SOCIETE = ['utilisateurs', 'tarifs', 'articles', 'tarif_lignes', 'detaillants', 'commandes', 'commande_lignes', 'depots', 'mouvements_stock', 'receptions', 'bons_livraison', 'bl_lignes', 'credit', 'reglements', 'ecritures_client', 'relances', 'deblocages', 'mouvements_externes'];
+const TABLES_SOCIETE = ['utilisateurs', 'tarifs', 'articles', 'tarif_lignes', 'detaillants', 'commandes', 'commande_lignes', 'depots', 'mouvements_stock', 'receptions', 'bons_livraison', 'bl_lignes', 'credit', 'reglements', 'ecritures_client', 'relances', 'deblocages', 'mouvements_externes', 'visites', 'objectifs'];
 
 function mettre_a_niveau(): void {
     creer_tables_editeur();
@@ -69,6 +69,8 @@ function creer_tables_societe(int $id): void {
         "CREATE TABLE IF NOT EXISTS {$s('ecritures_client')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, type VARCHAR(20) NOT NULL, montant DECIMAL(12,2) NOT NULL, commande_id INT NULL UNIQUE, reglement_id INT NULL UNIQUE, echeance DATE NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('relances')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, note VARCHAR(200) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('mouvements_externes')} (ref VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, empreinte CHAR(64) NOT NULL, mouvement_id INT NOT NULL UNIQUE, annule VARCHAR(64) NULL) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('visites')} (id INT AUTO_INCREMENT PRIMARY KEY, detaillant_id INT NOT NULL, commercial_id INT NOT NULL, prevue DATE NOT NULL, faite_le DATETIME NULL, resultat VARCHAR(20) NULL, motif VARCHAR(200) NOT NULL DEFAULT '', lat DECIMAL(9,6) NULL, lng DECIMAL(9,6) NULL, precision_m INT NULL, INDEX (commercial_id, prevue)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('objectifs')} (commercial_id INT NOT NULL, mois CHAR(7) NOT NULL, visites INT NULL, commandes INT NULL, ca DECIMAL(12,2) NULL, encaissements DECIMAL(12,2) NULL, PRIMARY KEY (commercial_id, mois)) $o",
         "CREATE TABLE IF NOT EXISTS {$s('deblocages')} (commande_id INT PRIMARY KEY, depassement DECIMAL(12,2) NOT NULL, par INT NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o",
     ];
     foreach ($sql as $x) db()->exec($x);

@@ -2,7 +2,7 @@
 
 Application de l'écosystème JawlaDev. Voir `CLAUDE.md` et `docs/`.
 
-## Lots 1 et 2 (version 2026.12.24.8)
+## Lots 1 et 2 (version 2026.12.24.9)
 
 Console de l'éditeur (sociétés), utilisateurs et rôles, catalogue, tarifs par client, détaillants avec accès par lien / QR et code, commandes (commercial, gérant ou détaillant) avec validation, remise plafonnée et prix figé. Stock par mouvements : réceptions, préparation, bons de livraison imprimables sans prix, retours, casse, inventaire. Import des articles et export au format `jard.inventaire` 1.0 (format encore en projet chez Jard, non validé par le propriétaire ; JSON et CSV ; ni Excel, ni API signée, ni import de mouvements pour l’instant). Trois langues.
 
@@ -14,7 +14,9 @@ Inventaire : export et import `jard.inventaire` en JSON, CSV et Excel ; API sign
 
 Kit commercial : dossier `kit/` (voir `kit/LISEZMOI.md`).
 
-Pas encore faits : terrain (lot 4), Madar (lot 5) ; aucun APK compilé.
+Lot 4 : visites et comptes rendus, position en option (seulement sur un geste), objectifs mensuels, réassort suggéré.
+
+Pas encore fait : liaison Madar (lot 5).
 
 ## Installer
 
