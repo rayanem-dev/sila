@@ -1,0 +1,17 @@
+{
+  "versions": [
+    {
+      "version": "2026.12.24.1",
+      "date": "2026-12-24",
+      "fr": [
+        "Première version : catalogue, tarifs par client, détaillants et commandes."
+      ],
+      "en": [
+        "First version: catalogue, per-customer price lists, retailers and orders."
+      ],
+      "ar": [
+        "النسخة الأولى: الكتالوغ، قوائم أسعار لكل زبون، تجار التجزئة والطلبيات."
+      ]
+    }
+  ]
+}

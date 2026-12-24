@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "appli": "sila",
+  "version": "2026.12.24.1",
+  "passages": [
+    {
+      "id": "connexion-1",
+      "langue": "fr",
+      "titre": "Connexion",
+      "texte": "Saisissez le code de votre société, votre identifiant et votre mot de passe. Les détaillants entrent par leur lien personnel et un code à 6 chiffres.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "connexion-1",
+      "langue": "en",
+      "titre": "Sign in",
+      "texte": "Enter your company code, username and password. Retailers use their personal link and a 6-digit code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "connexion-1",
+      "langue": "ar",
+      "titre": "تسجيل الدخول",
+      "texte": "أدخل رمز شركتك واسم المستخدم وكلمة المرور. يدخل تجار التجزئة برابطهم الشخصي ورمز من 6 أرقام.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "catalogue-1",
+      "langue": "fr",
+      "titre": "Catalogue",
+      "texte": "Le gérant ajoute les articles avec leur référence, leur unité de vente et le nombre de pièces par unité.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "catalogue-1",
+      "langue": "en",
+      "titre": "Catalogue",
+      "texte": "The manager adds items with their reference, sales unit and number of pieces per unit.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "catalogue-1",
+      "langue": "ar",
+      "titre": "الكتالوغ",
+      "texte": "يضيف المسير المنتجات مع المرجع ووحدة البيع وعدد القطع في الوحدة.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "tarifs-1",
+      "langue": "fr",
+      "titre": "Tarifs",
+      "texte": "Créez un tarif, saisissez les prix, puis attribuez-le à des détaillants. Un article sans prix ne peut pas être commandé.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "tarifs-1",
+      "langue": "en",
+      "titre": "Price lists",
+      "texte": "Create a price list, enter prices, then assign it to retailers. An item without a price cannot be ordered.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "tarifs-1",
+      "langue": "ar",
+      "titre": "قوائم الأسعار",
+      "texte": "أنشئ قائمة أسعار وأدخل الأسعار ثم اربطها بتجار التجزئة. لا يمكن طلب منتج دون سعر.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "detaillants-1",
+      "langue": "fr",
+      "titre": "Détaillants",
+      "texte": "Dans la fiche d’un détaillant, choisissez son tarif et son commercial, puis créez son lien d’accès et son code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "detaillants-1",
+      "langue": "en",
+      "titre": "Retailers",
+      "texte": "In a retailer’s record, choose the price list and sales rep, then create the access link and code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "detaillants-1",
+      "langue": "ar",
+      "titre": "تجار التجزئة",
+      "texte": "في بطاقة التاجر اختر قائمة الأسعار والمندوب ثم أنشئ رابط الدخول والرمز.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "commandes-1",
+      "langue": "fr",
+      "titre": "Commandes",
+      "texte": "Le commercial ou le détaillant envoie la commande ; le gérant la valide ou la refuse. Le prix reste celui du jour de la commande.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "commandes-1",
+      "langue": "en",
+      "titre": "Orders",
+      "texte": "The sales rep or retailer sends the order; the manager confirms or rejects it. The price stays the one at order time.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "commandes-1",
+      "langue": "ar",
+      "titre": "الطلبيات",
+      "texte": "يرسل المندوب أو التاجر الطلبية ثم يؤكدها المسير أو يرفضها. يبقى السعر هو سعر يوم الطلب.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    }
+  ]
+}

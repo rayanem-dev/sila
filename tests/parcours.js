@@ -1,0 +1,173 @@
+// Parcours complet : node tests/parcours.js (MySQL local ; base VIDE désignée par SILA_CONFIG). Données fictives.
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const racine = path.join(__dirname, '..'), BASE = 'http://127.0.0.1:8099/';
+const captures = process.env.CAPTURES || '';
+
+(async () => {
+  const srv = spawn('php', ['-S', '127.0.0.1:8099', '-t', path.join(racine, 'public')], { env: process.env, stdio: 'ignore' });
+  await new Promise(r => setTimeout(r, 800));
+  const nav = await chromium.launch();
+  const erreurs = [], chevauchements = [], debords = [];
+  let pagesVues = 0;
+  async function personne() {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => erreurs.push(p.url() + ' ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/status of 40[34]/.test(m.text())) erreurs.push(p.url() + ' ' + m.text()); });
+    p.on('response', r => { if (r.status() >= 500) erreurs.push(r.status() + ' ' + r.url()); });
+    return p;
+  }
+  const aller = (p, q) => p.goto(BASE + 'index.php?' + q);
+  const envoyer = (p, sel) => Promise.all([p.waitForNavigation(), p.click(sel)]);
+  async function connexion(p, societe, ident, mdp) {
+    await aller(p, 'p=login');
+    await p.fill('[name=societe]', societe); await p.fill('[name=identifiant]', ident); await p.fill('[name=mdp]', mdp);
+    await envoyer(p, 'main form button');
+  }
+  const texte = p => p.innerText('main');
+  const MDP = 'motdepasse-test';
+
+  try {
+    // Installation et société
+    const ed = await personne();
+    await ed.goto(BASE + 'install.php');
+    await ed.fill('[name=cle]', 'cle-de-test-0123456789'); await ed.fill('[name=identifiant]', 'editeur'); await ed.fill('[name=mdp]', MDP);
+    await envoyer(ed, 'main button');
+    assert.strictEqual((await ed.goto(BASE + 'install.php')).status(), 403, 'seconde installation refusée');
+    await connexion(ed, '', 'editeur', MDP);
+    for (const [code, nom, g] of [['demo-a', 'Grossiste exemple A', 'gerant-a'], ['demo-b', 'Grossiste exemple B', 'gerant-b']]) {
+      await ed.fill('[name=nom]', nom); await ed.fill('[name=code]', code); await ed.fill('[name=identifiant]', g); await ed.fill('[name=mdp]', MDP);
+      await envoyer(ed, 'main form.grille button');
+    }
+
+    // Gérant : utilisateurs, réglages, catalogue, tarif, détaillants
+    const g = await personne();
+    await connexion(g, 'demo-a', 'gerant-a', MDP);
+    for (const [ident, nom, role] of [['com1', 'Commercial exemple 1', 'commercial'], ['com2', 'Commercial exemple 2', 'commercial'], ['dep', 'Dépôt exemple', 'depot'], ['cpt', 'Comptable exemple', 'comptable']]) {
+      await aller(g, 'p=utilisateurs');
+      await g.fill('[name=nom]', nom); await g.fill('[name=identifiant]', ident); await g.selectOption('[name=role]', role); await g.fill('[name=mdp]', MDP);
+      await envoyer(g, 'main form.grille button');
+    }
+    await aller(g, 'p=reglages'); await g.fill('[name=remise_max]', '5'); await envoyer(g, 'main form button');
+    for (const [ref, des] of [['ART-1', 'Article exemple 1'], ['ART-2', 'Article <b>exemple</b> 2'], ['ART-3', 'Article sans prix']]) {
+      await aller(g, 'p=catalogue');
+      await g.fill('[name=reference]', ref); await g.fill('[name=designation]', des); await g.fill('[name=unite]', 'carton'); await g.fill('[name=coefficient]', '12');
+      await envoyer(g, 'main form.grille button');
+    }
+    await aller(g, 'p=tarifs'); await g.fill('[name=nom]', 'Détail'); await envoyer(g, 'main form.grille button');
+    // Valeurs de test uniquement, pour vérifier le calcul exact (3 × 10,10 = 30,30).
+    await g.fill('[name="prix[1]"]', '10,10'); await g.fill('[name="prix[2]"]', '0.20'); await envoyer(g, 'main form.bloc:not(.grille) button');
+    for (const [nom, com] of [['Détaillant exemple A', 'Commercial exemple 1'], ['Détaillant exemple B', 'Commercial exemple 2']]) {
+      await aller(g, 'p=detaillants'); await g.fill('[name=nom]', nom); await envoyer(g, 'main form.grille button');
+      await g.selectOption('[name=tarif_id]', { label: 'Détail' }); await g.selectOption('[name=commercial_id]', { label: com }); await envoyer(g, 'main form.grille button');
+    }
+    await aller(g, 'p=detaillant&id=1'); await envoyer(g, 'button[value=lien]');
+    const code = (await g.innerText('.flash strong')).trim();
+    const lien = await g.innerText('#qr .lien');
+    assert.match(code, /^\d{6}$/); assert.strictEqual(await g.locator('#qr svg').count(), 1, 'QR affiché');
+
+    // Commercial : commande avec remise ; plafond ; détaillant d'un autre interdit
+    const c = await personne();
+    await connexion(c, 'demo-a', 'com1', MDP);
+    await aller(c, 'p=nouvelle&d=2');
+    assert.ok(!(await texte(c)).includes('Détaillant exemple B'), 'le commercial ne sert que ses détaillants');
+    await aller(c, 'p=nouvelle&d=1');
+    assert.ok(!(await texte(c)).includes('Article sans prix'));
+    await c.fill('[name="q[1]"]', '3'); await c.fill('[name="r[1]"]', '6'); await envoyer(c, 'main form button');
+    assert.ok((await c.locator('.flash.err').count()) === 1, 'remise au-dessus du plafond refusée');
+    await c.fill('[name="r[1]"]', ''); await envoyer(c, 'main form button');
+    assert.ok((await texte(c)).includes('30,30'), 'total exact');
+    assert.strictEqual(await c.locator('button[value=validee]').count(), 0, 'le commercial ne valide pas');
+    assert.strictEqual((await aller(c, 'p=catalogue')).status(), 403);
+
+    // Détaillant : lien + code, mauvais code refusé, commande
+    const d = await personne();
+    await d.goto(lien);
+    await d.fill('[name=code]', code === '000000' ? '111111' : '000000'); await envoyer(d, 'main button');
+    assert.ok((await d.locator('.flash.err').count()) === 1);
+    await d.fill('[name=code]', code); await envoyer(d, 'main button');
+    await aller(d, 'p=nouvelle&d=2');   // le paramètre est ignoré pour un détaillant
+    assert.ok((await texte(d)).includes('Détaillant exemple A'));
+    assert.strictEqual(await d.locator('[name="r[1]"]').count(), 0, 'pas de remise côté détaillant');
+    await d.fill('[name="q[2]"]', '5'); await envoyer(d, 'main form button');
+    assert.ok((await texte(d)).includes('1,00'));
+    assert.strictEqual((await aller(d, 'p=detaillants')).status(), 403);
+
+    // Le prix reste figé après changement de tarif ; le gérant valide
+    await aller(g, 'p=tarifs'); await g.fill('[name="prix[1]"]', '99'); await envoyer(g, 'main form.bloc:not(.grille) button');
+    await aller(g, 'p=commande&id=1');
+    assert.ok((await texte(g)).includes('30,30'), 'prix figé');
+    await envoyer(g, 'button[value=validee]');
+    await aller(c, 'p=commande&id=1'); assert.strictEqual(await c.locator('button[name=vers]').count(), 0);
+    // Jeton CSRF absent : refusé
+    assert.strictEqual((await g.request.post(BASE + 'index.php?p=reglages', { form: { remise_max: '100' } })).status(), 419);
+
+    // Isolation entre sociétés
+    const b = await personne();
+    await connexion(b, 'demo-b', 'gerant-b', MDP);
+    for (const q of ['p=commandes', 'p=catalogue', 'p=detaillants', 'p=tarifs', 'p=commande&id=1']) {
+      await aller(b, q); assert.ok(!(await texte(b)).includes('exemple A') && !(await texte(b)).includes('Article exemple'), 'isolation ' + q);
+    }
+    const x = await personne();
+    await connexion(x, 'demo-b', 'gerant-a', MDP);
+    assert.ok((await x.locator('.flash.err').count()) === 1, 'compte d’une autre société refusé');
+    for (let i = 0; i < 8; i++) await connexion(x, 'demo-b', 'gerant-b', 'faux-mot-de-passe');
+    await connexion(x, 'demo-b', 'gerant-b', MDP);
+    assert.ok(x.url().includes('p=login'), 'blocage après trop d’essais');
+
+    // Tous les écrans de tous les profils : 3 langues, 2 thèmes, 390 px et ordinateur
+    const depot = await personne(); await connexion(depot, 'demo-a', 'dep', MDP);
+    const cpt = await personne(); await connexion(cpt, 'demo-a', 'cpt', MDP);
+    const anonyme = await personne();
+    const ecrans = [
+      [anonyme, ['p=login', 'p=acces&s=demo-a&j=' + 'a'.repeat(48)], 'anonyme'],
+      [ed, ['p=societes'], 'editeur'],
+      [g, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle', 'p=nouvelle&d=1', 'p=catalogue', 'p=tarifs', 'p=detaillants', 'p=detaillant&id=1', 'p=utilisateurs', 'p=reglages'], 'gerant'],
+      [c, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle&d=1', 'p=detaillants'], 'commercial'],
+      [depot, ['p=accueil', 'p=commandes', 'p=commande&id=1'], 'depot'],
+      [cpt, ['p=accueil', 'p=commandes', 'p=detaillants'], 'comptable'],
+      [d, ['p=accueil', 'p=commandes', 'p=commande&id=2', 'p=nouvelle'], 'detaillant'],
+    ];
+    for (const lg of ['fr', 'en', 'ar']) for (const theme of ['light', 'dark']) for (const taille of [[390, 844], [1280, 800]])
+      for (const [p, pages, role] of ecrans) {
+        await p.context().addCookies([{ name: 'lang', value: lg, url: BASE }]);
+        await p.setViewportSize({ width: taille[0], height: taille[1] });
+        await p.addInitScript(t => localStorage.setItem('sila-theme', t), theme);
+        for (const q of pages) {
+          const r = await aller(p, q); pagesVues++;
+          assert.strictEqual(r.status(), 200, role + ' ' + q);
+          await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+          await p.waitForTimeout(60);
+          const m = await p.evaluate(() => {
+            const fixes = [...document.querySelectorAll('body *')].filter(el => {
+              const s = getComputedStyle(el), r = el.getBoundingClientRect();
+              return ['fixed', 'sticky'].includes(s.position) && s.display !== 'none' && s.visibility !== 'hidden' && s.pointerEvents !== 'none' && +s.opacity > 0 && r.width > 1 && r.height > 1;
+            });
+            const pris = [];
+            for (let i = 0; i < fixes.length; i++) for (let j = i + 1; j < fixes.length; j++) {
+              const a = fixes[i], b = fixes[j]; if (a.contains(b) || b.contains(a)) continue;
+              const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+              if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) pris.push((a.id || a.className) + ' / ' + (b.id || b.className));
+            }
+            return { pris, large: document.documentElement.scrollWidth > innerWidth + 1, texte: document.querySelector('main').innerText };
+          });
+          const ou = [lg, theme, taille[0], role, q].join(' ');
+          if (m.pris.length) chevauchements.push(ou + ' : ' + m.pris.join(', '));
+          if (m.large) debords.push(ou);
+          assert.ok(!/Warning:|Fatal error|Notice:|Deprecated:/.test(m.texte), 'erreur PHP ' + ou);
+          if (captures && theme === 'light' && taille[0] === 390 && ((lg === 'fr' && role === 'commercial' && q === 'p=nouvelle&d=1') || (lg === 'ar' && role === 'gerant' && q === 'p=commande&id=2') || (lg === 'fr' && role === 'gerant' && q === 'p=accueil')))
+            await p.screenshot({ path: `${captures}/${lg}-${role}-${q.replace(/\W+/g, '_')}.png` });
+        }
+      }
+    const version = JSON.parse(fs.readFileSync(path.join(racine, 'public/version.json'))).version;
+    assert.ok(fs.readFileSync(path.join(racine, 'src/bootstrap.php'), 'utf8').includes(`APP_VERSION = '${version}'`), 'version unique');
+    for (const f of ['nouveautes.json', 'naim-kb.json']) assert.ok(fs.readFileSync(path.join(racine, 'public', f), 'utf8').includes(version), f);
+  } finally {
+    console.log({ pagesVues, erreurs: erreurs.slice(0, 8), chevauchements: [...new Set(chevauchements)].slice(0, 8), nbChevauchements: chevauchements.length, debords: debords.slice(0, 8) });
+    await nav.close(); srv.kill();
+  }
+  assert.strictEqual(erreurs.length + chevauchements.length + debords.length, 0, 'défauts détectés');
+  console.log('PARCOURS OK');
+})().catch(e => { console.error(e.message); process.exit(1); });

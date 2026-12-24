@@ -1,0 +1,8 @@
+config.php
+data/
+*.log
+*.keystore
+*.jks
+*.aab
+*.apk
+node_modules/

@@ -9,3 +9,6 @@ Gestion d'un dépôt de gros : **catalogue et prix par client**, **commandes** d
 
 ## Première tâche (cadrage, sans lourd développement)
 Écris `docs/CAHIER-DES-CHARGES.md` (métiers, profils, écrans, modèle de données multisite, format d'échange avec Madar, à confirmer), puis envoie-moi un résumé court avec tes questions au propriétaire. Rien de lourd avant son accord.
+
+## Développement
+Langue, version unique (`APP_VERSION` dans `src/bootstrap.php`, `version.json`, `nouveautes.json`, `naim-kb.json`), textes dans `src/lang.php` (toujours les trois langues). Toute table métier passe par `tb()`, tout POST par `check_csrf()`, toute requête est préparée. Avant de livrer : `node tests/parcours.js` (voir `README.md`).

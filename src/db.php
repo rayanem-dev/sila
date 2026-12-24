@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+// Base : tables de l'éditeur (communes) et tables propres à chaque société (préfixe s<id>_).
+
+function db(): PDO {
+    static $pdo;
+    if (!$pdo) {
+        $c = $GLOBALS['cfg'];
+        $pdo = new PDO("mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4", $c['db_user'], $c['db_pass'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
+    }
+    return $pdo;
+}
+function q(string $sql, array $p = []): PDOStatement { $st = db()->prepare($sql); $st->execute($p); return $st; }
+function row(string $sql, array $p = []): ?array { return q($sql, $p)->fetch() ?: null; }
+function rows(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
+function val(string $sql, array $p = []) { $v = q($sql, $p)->fetchColumn(); return $v === false ? null : $v; }
+
+/** Nom de table de la société courante. Le préfixe vient d'un entier : jamais d'une saisie. */
+function tb(string $nom, ?int $societe = null): string {
+    $id = $societe ?? (int)($_SESSION['societe'] ?? 0);
+    if ($id < 1) throw new RuntimeException('Aucune société en session');
+    return "s{$id}_{$nom}";
+}
+
+function creer_tables_editeur(): void {
+    $o = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    db()->exec("CREATE TABLE IF NOT EXISTS editeurs (id INT AUTO_INCREMENT PRIMARY KEY, identifiant VARCHAR(60) NOT NULL UNIQUE, mot_de_passe VARCHAR(255) NOT NULL) $o");
+    db()->exec("CREATE TABLE IF NOT EXISTS societes (id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(30) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL, active TINYINT NOT NULL DEFAULT 1, remise_max DECIMAL(5,2) NOT NULL DEFAULT 0, creee_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) $o");
+    db()->exec("CREATE TABLE IF NOT EXISTS essais_connexion (cle CHAR(64) NOT NULL, le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (cle, le)) $o");
+}
+
+function creer_tables_societe(int $id): void {
+    $s = fn(string $n) => tb($n, $id);
+    $o = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    $sql = [
+        "CREATE TABLE IF NOT EXISTS {$s('utilisateurs')} (id INT AUTO_INCREMENT PRIMARY KEY, identifiant VARCHAR(60) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL, role VARCHAR(20) NOT NULL, mot_de_passe VARCHAR(255) NOT NULL, actif TINYINT NOT NULL DEFAULT 1) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('tarifs')} (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('articles')} (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) NOT NULL UNIQUE, reference VARCHAR(40) NOT NULL UNIQUE, designation VARCHAR(160) NOT NULL, categorie VARCHAR(80) NOT NULL DEFAULT '', unite VARCHAR(30) NOT NULL, coefficient DECIMAL(12,3) NOT NULL DEFAULT 1, code_barres VARCHAR(40) NOT NULL DEFAULT '', actif TINYINT NOT NULL DEFAULT 1) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('tarif_lignes')} (tarif_id INT NOT NULL, article_id INT NOT NULL, prix DECIMAL(12,2) NOT NULL, PRIMARY KEY (tarif_id, article_id)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('detaillants')} (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) NOT NULL UNIQUE, nom VARCHAR(120) NOT NULL, telephone VARCHAR(30) NOT NULL DEFAULT '', adresse VARCHAR(200) NOT NULL DEFAULT '', tarif_id INT NULL, commercial_id INT NULL, jeton CHAR(48) NULL UNIQUE, code_hash VARCHAR(255) NULL, actif TINYINT NOT NULL DEFAULT 1) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('commandes')} (id INT AUTO_INCREMENT PRIMARY KEY, uuid CHAR(36) NOT NULL UNIQUE, detaillant_id INT NOT NULL, saisie_par INT NULL, statut VARCHAR(20) NOT NULL DEFAULT 'envoyee', date_souhaitee DATE NULL, note VARCHAR(300) NOT NULL DEFAULT '', motif VARCHAR(200) NOT NULL DEFAULT '', revision INT NOT NULL DEFAULT 1, creee_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (detaillant_id), INDEX (statut)) $o",
+        "CREATE TABLE IF NOT EXISTS {$s('commande_lignes')} (id INT AUTO_INCREMENT PRIMARY KEY, commande_id INT NOT NULL, article_id INT NOT NULL, designation VARCHAR(160) NOT NULL, unite VARCHAR(30) NOT NULL, coefficient DECIMAL(12,3) NOT NULL, quantite DECIMAL(12,3) NOT NULL, prix_unitaire DECIMAL(12,2) NOT NULL, remise DECIMAL(5,2) NOT NULL DEFAULT 0, INDEX (commande_id)) $o",
+    ];
+    foreach ($sql as $x) db()->exec($x);
+}
