@@ -12,3 +12,5 @@ Gestion d'un dépôt de gros : **catalogue et prix par client**, **commandes** d
 
 ## Développement
 Langue, version unique (`APP_VERSION` dans `src/bootstrap.php`, `version.json`, `nouveautes.json`, `naim-kb.json`), textes dans `src/lang.php` (toujours les trois langues). Toute table métier passe par `tb()`, tout POST par `check_csrf()`, toute requête est préparée. Avant de livrer : `node tests/parcours.js` (voir `README.md`).
+
+Accord du propriétaire (25/12/2026) : chaque livraison est fusionnée sur `main`, après des tests au vert. Cela ne publie rien : la publication reste lancée à la main.

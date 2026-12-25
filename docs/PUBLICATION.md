@@ -4,7 +4,7 @@ Rien n'est encore publié. Aucune clé ni aucun mot de passe ne va dans le dép�
 
 ## Chez le propriétaire, dans l'ordre
 0. **GitHub** : régler la facturation (« payments failed / spending limit »), puis remettre le dépôt en **privé** (il a été passé en public le 25/12 pour faire tourner Actions). En privé, Actions reste bloqué tant que la facturation n'est pas réglée.
-1. **Branche** : autoriser le passage de `claude/loving-thompson-i6ibjr` sur `main` (le bouton « Run workflow » n'apparaît que pour un workflow présent sur `main`).
+1. **Branche** : fait le 25/12, le code est sur `main`.
 2. **Sous-domaine** `sila.jawladev.com`, avec son certificat HTTPS ; noter son dossier sur le serveur. PHP 8.2 ou plus (essayé en 8.3), extensions `pdo_mysql`, `mbstring`, `openssl`, `iconv`, `zip`, `simplexml`.
 3. **Base MySQL** vide, son utilisateur et son mot de passe.
 4. **Boîte** `sila@jawladev.com` (expéditeur des invitations, adresse du kit).
