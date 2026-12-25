@@ -59,3 +59,11 @@ jobs:
           [ "$code" = 200 ] || { echo "::error::index.php répond $code"; exit 1; }
           code=$(curl -s -o /dev/null --max-time 60 -w '%{http_code}' "https://sila.jawladev.com/_prive/config.php")
           [ "$code" = 403 ] || { echo "::error::_prive/ n'est pas refusé ($code)"; exit 1; }
+          # La version en ligne est bien celle qu'on vient d'envoyer ; contrat avec la vitrine (CORS, icône, API fermée sans signature).
+          attendue=$(node -p "require('./public/version.json').version")
+          curl -fsS --max-time 60 -D entetes -o version.json "https://sila.jawladev.com/version.json"
+          [ "$(node -p "require('./version.json').version")" = "$attendue" ] || { echo "::error::version en ligne différente de $attendue"; exit 1; }
+          grep -qi '^access-control-allow-origin: https://jawladev.com' entetes || { echo "::error::en-tête CORS absent de version.json"; exit 1; }
+          curl -fsS --max-time 60 -o /dev/null "https://sila.jawladev.com/icon-512.png"
+          code=$(curl -s -o /dev/null --max-time 60 -w '%{http_code}' "https://sila.jawladev.com/jawla-admin/v1/ping")
+          [ "$code" = 401 ] || { echo "::error::l'API de la console répond $code sans signature (attendu 401 ; 503 : JAWLA_ADMIN_KEY manquante)"; exit 1; }

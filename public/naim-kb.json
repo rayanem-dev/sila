@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "appli": "sila",
-  "version": "2026.12.24.10",
+  "version": "2026.12.25.1",
   "passages": [
     {
       "id": "connexion-1",
@@ -288,6 +288,78 @@
       "langue": "ar",
       "titre": "اقتراح إعادة التموين",
       "texte": "في الطلبية الجديدة، «اقتراح إعادة التموين» يملأ الكميات حسب الطلبيات السابقة؛ لا يُرسل شيء دون موافقتكم.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "inventaire-1",
+      "langue": "fr",
+      "titre": "Inventaire",
+      "texte": "Dans « Inventaire », saisissez seulement les articles comptés. L’écart avec le stock est enregistré ; rien n’est effacé.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "inventaire-1",
+      "langue": "en",
+      "titre": "Stock count",
+      "texte": "In “Inventory”, enter only the items you counted. The difference with the stock is recorded; nothing is erased.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "inventaire-1",
+      "langue": "ar",
+      "titre": "الجرد",
+      "texte": "في «الجرد» أدخلوا المنتجات المعدودة فقط. يُسجَّل الفارق مع المخزون ولا يُمحى شيء.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echanges-1",
+      "langue": "fr",
+      "titre": "Import et export",
+      "texte": "« Import / export » exporte l’inventaire en Excel, CSV ou JSON et importe un fichier. Le gérant y crée la clé qui relie une autre application.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echanges-1",
+      "langue": "en",
+      "titre": "Import and export",
+      "texte": "“Import / export” exports the inventory to Excel, CSV or JSON and imports a file. The manager creates there the key that links another application.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "echanges-1",
+      "langue": "ar",
+      "titre": "الاستيراد والتصدير",
+      "texte": "«استيراد / تصدير» يصدّر الجرد إلى Excel أو CSV أو JSON ويستورد ملفا. وفيه ينشئ المسير مفتاح الربط مع تطبيق آخر.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "utilisateurs-1",
+      "langue": "fr",
+      "titre": "Utilisateurs et profils",
+      "texte": "Le gérant crée les comptes (dépôt, préparateur, commercial, comptable) ; chacun ne voit que ses écrans. Un détaillant entre par son lien et son code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "utilisateurs-1",
+      "langue": "en",
+      "titre": "Users and roles",
+      "texte": "The manager creates accounts (warehouse, picker, sales rep, accountant); each sees only their screens. A retailer signs in with their link and code.",
+      "url": "/index.php",
+      "audience": "utilisateur"
+    },
+    {
+      "id": "utilisateurs-1",
+      "langue": "ar",
+      "titre": "المستخدمون والأدوار",
+      "texte": "ينشئ المسير الحسابات (المستودع، المحضّر، المندوب، المحاسب)، وكل يرى شاشاته فقط. ويدخل التاجر برابطه ورمزه.",
       "url": "/index.php",
       "audience": "utilisateur"
     }

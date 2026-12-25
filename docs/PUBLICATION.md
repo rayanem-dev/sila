@@ -1,9 +1,9 @@
-# Sila : liste avant publication (version 2026.12.24.10)
+# Sila : liste avant publication (version 2026.12.25.1)
 
 Rien n'est encore publié. Aucune clé ni aucun mot de passe ne va dans le dépôt ni dans une conversation.
 
 ## Chez le propriétaire, dans l'ordre
-0. **GitHub** : régler la facturation (« payments failed / spending limit »), puis remettre le dépôt en **privé** (il a été passé en public le 25/12 pour faire tourner Actions). En privé, Actions reste bloqué tant que la facturation n'est pas réglée.
+0. **GitHub Actions** : le dépôt est public depuis le 25/12 et Actions fonctionne. Si la facturation (« payments failed / spending limit ») n’est pas réglée, lancer la publication **avant** de repasser en privé ; ensuite, **repasser le dépôt en privé**.
 1. **Branche** : fait le 25/12, le code est sur `main`.
 2. **Sous-domaine** `sila.jawladev.com`, avec son certificat HTTPS ; noter son dossier sur le serveur. PHP 8.2 ou plus (essayé en 8.3), extensions `pdo_mysql`, `mbstring`, `openssl`, `iconv`, `zip`, `simplexml`.
 3. **Base MySQL** vide, son utilisateur et son mot de passe.
