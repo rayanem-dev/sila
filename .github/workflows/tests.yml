@@ -45,6 +45,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
+        with: { packages: '' }   # par défaut elle demande « tools », paquet disparu
       - name: Compiler avec une clé jetable (APK non conservé)
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: essai-jetable
