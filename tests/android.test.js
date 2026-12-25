@@ -18,3 +18,5 @@ test('assetlinks : vide sans empreinte, invalide refusée, publié à jour', () 
   assert.deepStrictEqual(generer('# vide\n'), []); assert.throws(() => generer('AB:CD'));
   assert.deepStrictEqual(JSON.parse(lire('public/.well-known/assetlinks.json')), generer(lire('android/empreintes.txt')));
 });
+
+require('node:test')('le workflow désactive R8', () => require('node:assert').match(require('fs').readFileSync(__dirname + '/../.github/workflows/android.yml', 'utf8'), /minifyEnabled true\/minifyEnabled false/));

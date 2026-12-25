@@ -10,4 +10,6 @@ L'application Android n'est que l'habillage du site https://sila.jawladev.com/ (
 4. Mettre les empreintes SHA-256 (clé de téléversement et Play App Signing) dans `empreintes.txt`, lancer `node dev/gen-assetlinks.js`, puis publier le site.
 5. Fiche Play et politique de confidentialité. La publication reste sa décision.
 
+Le workflow force `minifyEnabled false` après `bubblewrap update` (sinon plantage au lancement) ; à refaire pour toute compilation à la main.
+
 Jamais de clé ni de mot de passe dans le dépôt ou dans une conversation. À chaque version du site : `appVersion` et `appVersionCode` (date et numéro, `AAAAMMJJnn`) dans `twa-manifest.json`.
