@@ -37,6 +37,8 @@ jobs:
           # R8 renomme des classes d'androidbrowserhelper : l'APK plante au lancement (« Component class … does not exist »).
           sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
           grep -q 'minifyEnabled false' app/build.gradle && ! grep -q 'minifyEnabled true' app/build.gradle || { echo "minifyEnabled doit être false"; exit 1; }
+          # Activée au démarrage par androidbrowserhelper : absente du manifeste, l'APK plante (enableSiteSettingsShortcut doit rester true).
+          grep -q 'ManageDataLauncherActivity' app/src/main/AndroidManifest.xml || { echo "ManageDataLauncherActivity absente du manifeste"; exit 1; }
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - uses: actions/upload-artifact@v4

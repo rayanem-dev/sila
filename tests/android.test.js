@@ -20,3 +20,4 @@ test('assetlinks : vide sans empreinte, invalide refusée, publié à jour', () 
 });
 
 require('node:test')('le workflow désactive R8', () => require('node:assert').match(require('fs').readFileSync(__dirname + '/../.github/workflows/android.yml', 'utf8'), /minifyEnabled true\/minifyEnabled false/));
+require('node:test')('raccourci des réglages du site activé', () => require('node:assert').strictEqual(require('../android/twa-manifest.json').enableSiteSettingsShortcut, true));
