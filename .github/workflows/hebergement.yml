@@ -53,3 +53,9 @@ jobs:
       - name: Mettre les tables à niveau
         env: { DEPLOY_TOKEN: '${{ secrets.DEPLOY_TOKEN }}' }
         run: 'curl -fsS --max-time 120 -X POST --data "" -H "X-Deploy-Token: $DEPLOY_TOKEN" "https://sila.jawladev.com/deploy-migrate.php"'
+      - name: Vérifier que le site répond
+        run: |
+          code=$(curl -sL -o /dev/null --max-time 60 -w '%{http_code}' "https://sila.jawladev.com/index.php")
+          [ "$code" = 200 ] || { echo "::error::index.php répond $code"; exit 1; }
+          code=$(curl -s -o /dev/null --max-time 60 -w '%{http_code}' "https://sila.jawladev.com/_prive/config.php")
+          [ "$code" = 403 ] || { echo "::error::_prive/ n'est pas refusé ($code)"; exit 1; }
