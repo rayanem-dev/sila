@@ -68,3 +68,14 @@ jobs:
           grep -q 'ManageDataLauncherActivity' app/src/main/AndroidManifest.xml
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
           test -f app-release-signed.apk
+      - name: Activer KVM (émulateur)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Lancer l'APK d'essai sur un émulateur Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: sh tests/lancement-apk.sh build-android/app-release-signed.apk
