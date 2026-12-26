@@ -37,9 +37,13 @@ jobs:
           printf 'Require all denied\n' > _site/_prive/.htaccess
           php -r '$c = ["db_host"=>getenv("DB_HOST") ?: "localhost","db_name"=>getenv("DB_NAME"),"db_user"=>getenv("DB_USER"),"db_pass"=>getenv("DB_PASS"),"install_key"=>getenv("INSTALL_KEY"),"deploy_token"=>getenv("DEPLOY_TOKEN"),"jawla_admin_key"=>getenv("JAWLA_ADMIN_KEY"),"backup_key"=>getenv("BACKUP_KEY"),"base_url"=>"https://sila.jawladev.com","timezone"=>"Africa/Algiers"]; if (!$c["db_name"] || !$c["db_user"]) { fwrite(STDERR, "Secrets de base de données manquants\n"); exit(1); } file_put_contents("_site/_prive/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
       - name: Sauvegarde avant publication
-        continue-on-error: true   # impossible à la toute première publication
+        continue-on-error: true
         env: { DEPLOY_TOKEN: '${{ secrets.DEPLOY_TOKEN }}' }
-        run: 'curl -fsS --max-time 240 -X POST --data "" -H "X-Deploy-Token: $DEPLOY_TOKEN" "https://sila.jawladev.com/deploy-migrate.php?avant=1"'
+        run: |
+          code=$(curl -sS -o reponse.txt -w '%{http_code}' --max-time 240 -X POST --data "" -H "X-Deploy-Token: $DEPLOY_TOKEN" "https://sila.jawladev.com/deploy-migrate.php?avant=1")
+          [ "$code" = 404 ] && { echo "Première publication : rien à sauvegarder."; exit 0; }
+          echo "HTTP $code : $(head -c 300 reponse.txt)"
+          [ "$code" = 200 ]
       - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ftps2.fi.cloudlogin.co
@@ -52,7 +56,10 @@ jobs:
             _prive/data/**
       - name: Mettre les tables à niveau
         env: { DEPLOY_TOKEN: '${{ secrets.DEPLOY_TOKEN }}' }
-        run: 'curl -fsS --max-time 120 -X POST --data "" -H "X-Deploy-Token: $DEPLOY_TOKEN" "https://sila.jawladev.com/deploy-migrate.php"'
+        run: |
+          code=$(curl -sS -o reponse.txt -w '%{http_code}' --max-time 120 -X POST --data "" -H "X-Deploy-Token: $DEPLOY_TOKEN" "https://sila.jawladev.com/deploy-migrate.php")
+          echo "HTTP $code : $(head -c 300 reponse.txt)"
+          [ "$code" = 200 ] || { echo "::error::mise à niveau impossible, voir le code ci-dessus (docs/PUBLICATION.md)"; exit 1; }
       - name: Vérifier que le site répond
         run: |
           code=$(curl -sL -o /dev/null --max-time 60 -w '%{http_code}' "https://sila.jawladev.com/index.php")

@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "2026.12.26.1",
+      "date": "2026-12-26",
+      "fr": [
+        "Mise en ligne : message de diagnostic en cas de problème de base de données."
+      ],
+      "en": [
+        "Deployment: diagnostic code when the database is misconfigured."
+      ],
+      "ar": [
+        "النشر: رمز تشخيص عند خطأ في إعداد قاعدة البيانات."
+      ]
+    },
+    {
       "version": "2026.12.25.1",
       "date": "2026-12-25",
       "fr": [

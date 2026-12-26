@@ -38,3 +38,14 @@ Essai du 24/12 : la configuration de `android/` compile (APK et AAB, `com.jawlad
 - Format d'échange avec Madar (lot 5) et format d'inventaire Jard (encore « projet »).
 - Notifications dans la première version Android.
 - Relecture des textes arabes par un arabophone (conseillée).
+
+## Si « Mettre les tables à niveau » échoue
+Le journal donne un code. Corriger le secret indiqué, puis relancer la publication.
+| Code | À vérifier |
+|---|---|
+| `base_hote_inconnu`, `base_hote_injoignable` | `DB_HOST` : le serveur MySQL indiqué par l'hébergeur (souvent différent de `localhost`) |
+| `base_acces_refuse` | `DB_USER` et `DB_PASS` |
+| `base_inconnue` | `DB_NAME` (nom complet, avec le préfixe de l'hébergeur) |
+| `base_droits` | l'utilisateur n'est pas rattaché à la base avec tous les droits |
+| `php_pilote_mysql_absent` | version de PHP du sous-domaine sans `pdo_mysql` |
+| `base_sql`, `php : …` | à transmettre à la session Sila |

@@ -2,13 +2,22 @@
 declare(strict_types=1);
 
 /** Version publiée : identique à public/version.json (contrôlé par tests/parcours.js). */
-const APP_VERSION = '2026.12.25.1';
+const APP_VERSION = '2026.12.26.1';
 
 defined('SILA_RACINE') || define('SILA_RACINE', dirname(__DIR__));
 $cfgFile = getenv('SILA_CONFIG') ?: SILA_RACINE . '/config.php';
 $GLOBALS['cfg'] = is_file($cfgFile) ? require $cfgFile : null;
 if (!$GLOBALS['cfg']) { http_response_code(503); exit('Sila : config.php manquant (copier config.sample.php).'); }
 date_default_timezone_set($GLOBALS['cfg']['timezone'] ?? 'Africa/Algiers');
+
+/** Code court d'une panne, pour le diagnostic de mise en ligne. Jamais le message : il peut contenir l'utilisateur ou l'hôte. */
+function code_erreur(Throwable $e): string {
+    if (!$e instanceof PDOException) return 'php : ' . get_class($e) . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+    if (str_contains($e->getMessage(), 'could not find driver')) return 'php_pilote_mysql_absent';
+    $n = (int)($e->errorInfo[1] ?? $e->getCode());
+    $codes = [2002 => 'base_hote_injoignable', 2005 => 'base_hote_inconnu', 2006 => 'base_hote_injoignable', 1045 => 'base_acces_refuse', 1698 => 'base_acces_refuse', 1049 => 'base_inconnue', 1044 => 'base_droits', 1142 => 'base_droits', 1227 => 'base_droits'];
+    return ($codes[$n] ?? 'base_sql') . " ($n)";
+}
 
 set_exception_handler(function (Throwable $e): void {
     error_log('Sila: ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
