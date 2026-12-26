@@ -68,6 +68,8 @@ jobs:
           sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
           ! grep -q 'minifyEnabled true' app/build.gradle
           grep -q 'ManageDataLauncherActivity' app/src/main/AndroidManifest.xml
+          # Bubblewrap échoue (« stderr maxBuffer ») si Gradle est bavard : on remplit d'abord son cache, sans lui.
+          chmod +x gradlew; for i in 1 2 3; do ./gradlew --no-daemon -q assembleRelease bundleRelease > gradle.log 2>&1 && break || { tail -30 gradle.log; sleep 30; }; done
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
           test -f app-release-signed.apk
       - name: Activer KVM (émulateur)

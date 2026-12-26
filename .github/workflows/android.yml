@@ -41,6 +41,8 @@ jobs:
           # Activée au démarrage par androidbrowserhelper : absente du manifeste, l'APK plante (enableSiteSettingsShortcut doit rester true).
           grep -q 'ManageDataLauncherActivity' app/src/main/AndroidManifest.xml || { echo "ManageDataLauncherActivity absente du manifeste"; exit 1; }
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
+          # Bubblewrap échoue (« stderr maxBuffer ») si Gradle est bavard : on remplit d'abord son cache, sans lui.
+          chmod +x gradlew; for i in 1 2 3; do ./gradlew --no-daemon -q assembleRelease bundleRelease > gradle.log 2>&1 && break || { tail -30 gradle.log; sleep 30; }; done
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - uses: actions/upload-artifact@v4
         with:
